@@ -79,6 +79,10 @@ src/app/wallet         read-only wallet view
 
 Everything in this repository was built from 10 Dec 2026 for Long Tail.
 
+## License
+
+Source-available, all rights reserved. Judges and reviewers may clone and run it to evaluate the project; any other use, copying or redistribution needs written permission. See [LICENSE](LICENSE).
+
 ## Disclaimer
 
 Information only. Not investment advice and not a broker: Bamjang never holds funds, never signs transactions, and sends users to Jupiter to swap themselves. Tokenized stocks may not be available to residents of every country; check your local rules.
