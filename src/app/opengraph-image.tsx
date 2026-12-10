@@ -1,11 +1,12 @@
 import { ImageResponse } from "next/og";
+import { BRAND, SITE_HOST } from "@/lib/config";
 
 export const alt = "Bamjang: US stocks after the bell, in won";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 const mark = `data:image/svg+xml;utf8,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><mask id="m"><rect width="64" height="64" fill="#fff"/><circle cx="34" cy="23" r="15" fill="#000"/></mask><circle cx="25" cy="33" r="18" fill="#ffd166" mask="url(#m)"/><rect x="50.25" y="25" width="1.5" height="28" rx=".75" fill="#ef4444"/><rect x="47.5" y="30" width="7" height="16" rx="1.5" fill="#ef4444"/></svg>',
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><mask id="m"><rect width="64" height="64" fill="#fff"/><circle cx="34" cy="23" r="15" fill="#000"/></mask><circle cx="25" cy="33" r="18" fill="${BRAND.accent}" mask="url(#m)"/><rect x="50.25" y="25" width="1.5" height="28" rx=".75" fill="${BRAND.up}"/><rect x="47.5" y="30" width="7" height="16" rx="1.5" fill="${BRAND.up}"/></svg>`,
 )}`;
 
 export default function Image() {
@@ -19,8 +20,8 @@ export default function Image() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          color: "#e8ecf6",
-          background: "radial-gradient(circle at 80% 0%, #1c2a55 0%, #0b1020 60%)",
+          color: BRAND.text,
+          background: `radial-gradient(circle at 80% 0%, ${BRAND.bgGlow} 0%, ${BRAND.bg} 60%)`,
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
@@ -29,13 +30,13 @@ export default function Image() {
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
           <div style={{ fontSize: 64, lineHeight: 1.1 }}>US stocks after the bell, in won.</div>
-          <div style={{ fontSize: 30, color: "#8d98b5" }}>
+          <div style={{ fontSize: 30, color: BRAND.muted }}>
             Tokenized US stocks on Solana, priced in KRW, with the best place to buy.
           </div>
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 24, color: "#8d98b5" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 24, color: BRAND.muted }}>
           <div>Data by CoinGecko API · Quotes by Jupiter</div>
-          <div style={{ color: "#ffd166" }}>longtail-xstocks-krw.vercel.app</div>
+          <div style={{ color: BRAND.accent }}>{SITE_HOST}</div>
         </div>
       </div>
     ),

@@ -8,20 +8,30 @@ export const NYSE_EARLY_CLOSE = ["2026-11-27", "2026-12-24"];
 
 type NyParts = { date: string; weekday: number; minutes: number };
 
+// Built once: constructing a formatter is the expensive part and this runs hundreds of times per chart.
+const NY_FORMAT = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/New_York",
+  year: "numeric", month: "2-digit", day: "2-digit",
+  hour: "2-digit", minute: "2-digit", hourCycle: "h23", weekday: "short",
+});
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
 function nyParts(t: number): NyParts {
-  const f = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/New_York",
-    year: "numeric", month: "2-digit", day: "2-digit",
-    hour: "2-digit", minute: "2-digit", hourCycle: "h23", weekday: "short",
-  });
-  const p = Object.fromEntries(f.formatToParts(new Date(t)).map((x) => [x.type, x.value]));
-  const wd = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(p.weekday);
+  const p = Object.fromEntries(NY_FORMAT.formatToParts(new Date(t)).map((x) => [x.type, x.value]));
+  const wd = WEEKDAYS.indexOf(p.weekday);
   return { date: `${p.year}-${p.month}-${p.day}`, weekday: wd, minutes: Number(p.hour) * 60 + Number(p.minute) };
 }
 
-const isTradingDay = (p: NyParts) => p.weekday >= 1 && p.weekday <= 5 && !NYSE_HOLIDAYS.includes(p.date);
-const closeMinutes = (p: NyParts) => (NYSE_EARLY_CLOSE.includes(p.date) ? 13 * 60 : 16 * 60);
+const MINUTE_MS = 60_000;
+const STEP_MS = 15 * MINUTE_MS;
 const OPEN = 9 * 60 + 30;
+const CLOSE = 16 * 60;
+const EARLY_CLOSE = 13 * 60;
+/** The calendar above is maintained by hand. After this date the holiday list is no longer complete. */
+export const CALENDAR_VALID_UNTIL = "2027-01-18";
+
+const isTradingDay = (p: NyParts) => p.weekday >= 1 && p.weekday <= 5 && !NYSE_HOLIDAYS.includes(p.date);
+const closeMinutes = (p: NyParts) => (NYSE_EARLY_CLOSE.includes(p.date) ? EARLY_CLOSE : CLOSE);
 
 export type SessionKind = "open" | "weeknight" | "weekend";
 
@@ -34,13 +44,13 @@ export function sessionAt(t: number): SessionKind {
 /** Steps minute by minute (coarsely) to find the next open/close boundary. */
 function nextChange(t: number): number {
   const now = sessionAt(t) === "open";
-  const x = t - (t % 60000) + 60000;
+  const x = t - (t % MINUTE_MS) + MINUTE_MS;
   // coarse search in 15-minute steps, then refine
   for (let i = 0; i < 4 * 24 * 8; i++) {
-    const y = x + i * 15 * 60000;
+    const y = x + i * STEP_MS;
     if ((sessionAt(y) === "open") !== now) {
-      let lo = y - 15 * 60000;
-      while ((sessionAt(lo) === "open") === now) lo += 60000;
+      let lo = y - STEP_MS;
+      while ((sessionAt(lo) === "open") === now) lo += MINUTE_MS;
       return lo;
     }
   }
@@ -49,17 +59,17 @@ function nextChange(t: number): number {
 
 /** Timestamp (ms) of the most recent regular-session close at or before t. */
 export function lastCloseBefore(t: number): number {
-  let x = t - (t % 60000);
+  let x = t - (t % MINUTE_MS);
   if (sessionAt(x) === "open") {
     // walk back to the open, then keep walking to the previous close
-    while (sessionAt(x) === "open") x -= 15 * 60000;
+    while (sessionAt(x) === "open") x -= STEP_MS;
   }
   // walk back until we hit an open minute; the minute after it is the close
   for (let i = 0; i < 4 * 24 * 10; i++) {
-    const y = x - i * 15 * 60000;
+    const y = x - i * STEP_MS;
     if (sessionAt(y) === "open") {
       let c = y;
-      while (sessionAt(c) === "open") c += 60000;
+      while (sessionAt(c) === "open") c += MINUTE_MS;
       return c;
     }
   }

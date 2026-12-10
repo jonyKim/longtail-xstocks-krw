@@ -12,7 +12,7 @@ import { mkdirSync, renameSync } from "node:fs";
 
 const BASE = process.env.DEMO_URL || "https://longtail-xstocks-krw.vercel.app";
 const KO = process.env.DEMO_LANG === "ko";
-const EXAMPLE = "4gtnFprfzM2CRtRZeh8BuscNFTKvkvF4Cfzb1uneuAJs";
+const EXAMPLE = "4gtnFprfzM2CRtRZeh8BuscNFTKvkvF4Cfzb1uneuAJs"; // keep in sync with EXAMPLE_WALLET in src/lib/config.ts
 const size = { width: 1280, height: 800 };
 const C = KO
   ? {

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { EXAMPLE_WALLET as EXAMPLE } from "../src/lib/config";
 
-const EXAMPLE = "4gtnFprfzM2CRtRZeh8BuscNFTKvkvF4Cfzb1uneuAJs";
 const cards = (page: Page) => page.getByTestId("watchlist").locator('a[href^="/stock/"]');
 
 async function noSideScroll(page: Page) {

@@ -1,10 +1,7 @@
+import { FAIR_BAND_PCT, KRW_AMOUNT, PRICEY_BAND_PCT } from "./config";
 import type { Lang } from "./i18n";
 
 export type Verdict = "good" | "warn" | "bad" | "cheap";
-
-/** Within this gap (in %) of the fair price a fill counts as fair; up to PRICEY_BAND_PCT it is "a bit pricey". */
-export const FAIR_BAND_PCT = 1;
-export const PRICEY_BAND_PCT = 3;
 
 /** How far the real fill is from the fair price across issuers. */
 export function verdict(vsFairPct: number | null | undefined): Verdict | null {
@@ -34,7 +31,7 @@ export function answerParts(
   lang: Lang,
   a: { krw: number; ticker: string; shares: number; vsFairPct: number; issuer: string },
 ) {
-  const v = verdict(a.vsFairPct)!;
+  const v = verdict(a.vsFairPct) ?? "good";
   const gap = Math.abs(a.vsFairPct).toFixed(2) + "%";
   const cheaper = a.vsFairPct < 0;
   const signed = (a.vsFairPct > 0 ? "+" : "") + a.vsFairPct.toFixed(2) + "%";
@@ -59,6 +56,6 @@ export function answerParts(
   };
 }
 
-export const PRESETS = [100_000, 1_000_000, 10_000_000, 50_000_000];
+export const PRESETS = KRW_AMOUNT.presets;
 export const presetLabel = (p: number, lang: Lang) =>
   lang === "ko" ? `${(p / 10_000).toLocaleString("en-US")}만원` : `₩${new Intl.NumberFormat("en-US", { notation: "compact" }).format(p)}`;

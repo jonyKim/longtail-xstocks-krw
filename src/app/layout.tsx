@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Providers } from "@/components/providers";
+import { SITE_URL } from "@/lib/config";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://longtail-xstocks-krw.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   title: "Bamjang · US stocks after the bell, in won",
   description:
     "For Korean investors in US stocks: when Wall Street is closed, see tokenized US stocks on Solana in KRW, how far they moved since the close, and where your won buys the most.",

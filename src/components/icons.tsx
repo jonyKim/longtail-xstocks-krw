@@ -26,14 +26,14 @@ export const ArrowLeft = ({ className = "h-4 w-4" }: P) => (
 export const ArrowRight = ({ className = "h-4 w-4" }: P) => (
   <svg viewBox="0 0 24 24" className={className} aria-hidden {...stroke}><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
 );
-export const Star = ({ className = "h-3.5 w-3.5" }: P) => (
-  <svg viewBox="0 0 24 24" className={className} aria-label="Best" fill="currentColor">
+export const Star = ({ className = "h-3.5 w-3.5", label }: P & { label: string }) => (
+  <svg viewBox="0 0 24 24" className={className} role="img" aria-label={label} fill="currentColor">
     <path d="m12 2.5 2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" />
   </svg>
 );
 
 /** A small (i) that explains a term on hover, focus or tap. */
-export function InfoTip({ text, label = "What does this mean?", below = false, end = false }: { text: string; label?: string; below?: boolean; end?: boolean }) {
+export function InfoTip({ text, label, below = false, end = false }: { text: string; label: string; below?: boolean; end?: boolean }) {
   return (
     <span className="group relative inline-flex align-middle">
       <button type="button" aria-label={label} className="grid h-5 w-5 place-items-center rounded-full text-muted hover:text-text focus:text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-accent" onClick={(e) => e.preventDefault()}>
