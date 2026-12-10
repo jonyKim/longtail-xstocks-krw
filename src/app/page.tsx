@@ -9,16 +9,23 @@ import { QuickAnswer } from "@/components/quick-answer";
 import { InfoTip } from "@/components/icons";
 import { AgentBox } from "@/components/agent-box";
 
-type Row = {
-  id: string; ticker: string; name: string; nameKo: string; image: string | null;
-  fairUsd: number | null; change24h: number | null; solanaTokens: number;
-  sinceClose: { changePct: number; closePrice: number } | null;
-};
-type Market = { krwPerUsd: number | null; keyed: boolean; assets: Row[] };
+import { ASSETS } from "@/lib/assets";
+import { REFRESH_MS } from "@/lib/config";
+import type { MarketResponse } from "@/lib/types";
+
+const HOW_STEPS = [
+  { n: 1, title: "how1t", body: "how1" },
+  { n: 2, title: "how2t", body: "how2" },
+  { n: 3, title: "how3t", body: "how3" },
+] as const;
+const SKELETON_CARDS = 6;
 
 export default function Home() {
   const { lang, ccy } = usePrefs();
-  const { data, error } = useJson<Market>("/api/market", 60000);
+  const { data, error } = useJson<MarketResponse>("/api/market", REFRESH_MS.market, {
+    // Since-close moves can arrive a little later on a cold start: ask again soon until they are all in.
+    nextDelay: (d) => (d.partial ? REFRESH_MS.marketWhilePartial : REFRESH_MS.market),
+  });
   return (
     <>
       <Header />
@@ -32,13 +39,13 @@ export default function Home() {
         </section>
         <div className="mb-8"><QuickAnswer /></div>
         <section className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {(["1", "2", "3"] as const).map((n) => (
-            <div key={n} className="rounded-2xl border border-line bg-panel/60 p-4">
+          {HOW_STEPS.map((s) => (
+            <div key={s.n} className="rounded-2xl border border-line bg-panel/60 p-4">
               <div className="flex items-center gap-2 font-bold">
-                <span className="grid h-6 w-6 place-items-center rounded-full bg-accent text-xs text-black">{n}</span>
-                {t(`how${n}t` as "how1t", lang)}
+                <span className="grid h-6 w-6 place-items-center rounded-full bg-accent text-xs text-black">{s.n}</span>
+                {t(s.title, lang)}
               </div>
-              <p className="mt-2 text-sm text-muted">{t(`how${n}` as "how1", lang)}</p>
+              <p className="mt-2 text-sm text-muted">{t(s.body, lang, { n: ASSETS.length })}</p>
             </div>
           ))}
           <details className="rounded-2xl border border-line bg-panel/60 p-4 text-sm sm:col-span-3">
@@ -50,7 +57,7 @@ export default function Home() {
           <>
             <p className="mb-3 text-sm text-muted">{error ? t("error", lang) : t("loadingSlow", lang)}</p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-hidden>
-              {Array.from({ length: 6 }, (_, i) => (
+              {Array.from({ length: SKELETON_CARDS }, (_, i) => (
                 <div key={i} className="h-[150px] animate-pulse rounded-2xl border border-line bg-panel" />
               ))}
             </div>
@@ -58,7 +65,7 @@ export default function Home() {
         )}
         {data && (
           <p className="mb-3 flex items-center gap-1 text-sm text-muted">
-            {t("sinceClose", lang)} <InfoTip below text={t("sinceCloseHelp", lang)} />
+            {t("sinceClose", lang)} <InfoTip below label={t("whatDoesThisMean", lang)} text={t("sinceCloseHelp", lang)} />
           </p>
         )}
         <div data-testid="watchlist" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -91,7 +98,7 @@ export default function Home() {
                 <span className={`text-lg font-bold tabular ${tone(a.sinceClose?.changePct)}`}>{pct(a.sinceClose?.changePct)}</span>
               </div>
               <div className="mt-2 text-xs text-muted">
-                {a.solanaTokens} {lang === "ko" ? "" : " "}{t("tokensOnSolana", lang)}
+                {t("tokensOnSolana", lang, { n: a.solanaTokens })}
               </div>
             </Link>
           ))}

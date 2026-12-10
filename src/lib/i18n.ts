@@ -1,4 +1,5 @@
-export type Lang = "en" | "ko";
+export const LANGS = ["en", "ko"] as const;
+export type Lang = (typeof LANGS)[number];
 
 const D = {
   tagline: { en: "US stocks after the bell, in won.", ko: "미장이 닫혀도, 원화로 보는 내 미국주식." },
@@ -13,7 +14,7 @@ const D = {
   closesIn: { en: "closes in", ko: "마감까지" },
   sinceClose: { en: "Since US close", ko: "미장 마감 후" },
   today: { en: "24h", ko: "24시간" },
-  tokensOnSolana: { en: "tokens on Solana", ko: "개 솔라나 토큰" },
+  tokensOnSolana: { en: "{n} tokens on Solana", ko: "솔라나 토큰 {n}개" },
   watchlist: { en: "Watchlist", ko: "관심 종목" },
   wallet: { en: "My wallet", ko: "내 지갑" },
   back: { en: "All stocks", ko: "전체 종목" },
@@ -39,7 +40,17 @@ const D = {
   pool: { en: "Pool", ko: "풀" },
   noRoute: { en: "Can't be bought with this amount", ko: "이 금액으로는 살 수 없어요" },
   openJup: { en: "Open in Jupiter", ko: "Jupiter에서 열기" },
-  chartTitle: { en: "Last 7 days · shaded = Wall Street closed", ko: "최근 7일 · 음영 = 미장 마감 시간" },
+  chartTitle: { en: "Last {n} days · shaded = Wall Street closed", ko: "최근 {n}일 · 음영 = 미장 마감 시간" },
+  chartOpen: { en: "US open", ko: "미국장 열림" },
+  chartClosed: { en: "US closed", ko: "미국장 마감" },
+  chartWeekend: { en: "weekend", ko: "주말" },
+  chartAlt: { en: "{n}-day price chart. Latest price {price}.", ko: "최근 {n}일 가격 차트. 현재가 {price}." },
+  credits: { en: "Quotes by Jupiter · Wallet reads by Solana RPC", ko: "견적: Jupiter · 지갑 조회: Solana RPC" },
+  addressLabel: { en: "Solana address", ko: "솔라나 주소" },
+  best: { en: "Best", ko: "추천" },
+  whatDoesThisMean: { en: "What does this mean?", ko: "이게 무슨 뜻인가요?" },
+  langLabel: { en: "Language", ko: "언어" },
+  ccyLabel: { en: "Currency", ko: "통화" },
   pools: { en: "Where it trades on Solana", ko: "솔라나 거래 풀" },
   liquidity: { en: "Liquidity", ko: "유동성" },
   volume: { en: "24h volume", ko: "24시간 거래량" },
@@ -75,8 +86,8 @@ const D = {
   },
   how1t: { en: "Watch in won", ko: "원화로 보기" },
   how1: {
-    en: "13 US stocks and ETFs priced in KRW, with how far each moved since Wall Street closed.",
-    ko: "미국주식·ETF 13종을 원화로, 미장 마감 이후 얼마나 움직였는지와 함께 보여줘요.",
+    en: "{n} US stocks and ETFs priced in KRW, with how far each moved since Wall Street closed.",
+    ko: "미국주식·ETF {n}종을 원화로, 미장 마감 이후 얼마나 움직였는지와 함께 보여줘요.",
   },
   how2t: { en: "Compare where to buy", ko: "어디서 살지 비교" },
   how2: {
@@ -95,9 +106,9 @@ const D = {
   },
   loading: { en: "Loading live data…", ko: "실시간 데이터 불러오는 중…" },
   error: { en: "Couldn't load data. Retrying soon.", ko: "데이터를 불러오지 못했어요. 잠시 후 다시 시도해요." },
-  verdictGood: { en: "Fair fill. You pay about the same as the market.", ko: "적정한 가격이에요. 시장가와 거의 같아요." },
-  verdictWarn: { en: "A bit pricey. Try a smaller amount or wait for the US open.", ko: "조금 비싸요. 금액을 줄이거나 미장 개장을 기다려보세요." },
-  verdictBad: { en: "Expensive right now. Liquidity is thin for this amount.", ko: "지금은 비싸요. 이 금액에 비해 유동성이 얕아요." },
+  badAddress: { en: "Not a Solana address.", ko: "솔라나 주소 형식이 아니에요." },
+  noPhantom: { en: "Phantom wasn't found in this browser. You can paste an address instead.", ko: "이 브라우저에서 Phantom을 찾지 못했어요. 주소를 붙여넣어도 돼요." },
+  connectFailed: { en: "Couldn't connect the wallet.", ko: "지갑을 연결하지 못했어요." },
   unitDiffers: { en: "different unit", ko: "단위 다름" },
   lowActivity: { en: "barely traded · may need KYC", ko: "거래 거의 없음 · KYC 필요 가능" },
   tryExample: { en: "Try an example xStocks wallet", ko: "예시 xStocks 지갑으로 보기" },
@@ -106,7 +117,7 @@ const D = {
   colToken: { en: "Token", ko: "토큰" },
   colAmount: { en: "Amount", ko: "수량" },
   colValue: { en: "Value", ko: "평가액" },
-  quoteNote: { en: "Live Jupiter quotes (USDC → token), refreshed every 30s.", ko: "Jupiter 실시간 견적 (USDC → 토큰), 30초마다 갱신." },
+  quoteNote: { en: "Live Jupiter quotes (USDC → token), refreshed every {s}s.", ko: "Jupiter 실시간 견적 (USDC → 토큰), {s}초마다 갱신." },
   keyNote: {
     en: "Running on the public CoinGecko API. Add a CoinGecko API key (Analyst or free Demo) for pools and higher limits.",
     ko: "공개 CoinGecko API로 동작 중이에요. API 키를 넣으면 풀 정보가 보이고 한도가 늘어나요.",
@@ -114,4 +125,9 @@ const D = {
 } as const;
 
 export type Key = keyof typeof D;
-export const t = (k: Key, lang: Lang) => D[k][lang];
+
+/** Translates a key. `vars` fills {placeholders}: t("how1", "en", { n: 13 }). */
+export function t(k: Key, lang: Lang, vars?: Record<string, string | number>): string {
+  const text: string = D[k][lang];
+  return vars ? text.replace(/\{(\w+)\}/g, (m, name: string) => (name in vars ? String(vars[name]) : m)) : text;
+}

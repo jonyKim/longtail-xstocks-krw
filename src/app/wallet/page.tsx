@@ -5,18 +5,11 @@ import { Footer, Header } from "@/components/shell";
 import { usePrefs } from "@/components/providers";
 import { useJson } from "@/components/use-json";
 import { money, pct, tone } from "@/lib/format";
-import { t } from "@/lib/i18n";
+import { t, type Key } from "@/lib/i18n";
+import { isSolAddress } from "@/lib/address";
+import { EXAMPLE_WALLET, LINKS, REFRESH_MS } from "@/lib/config";
+import type { WalletResponse } from "@/lib/types";
 import { ArrowRight } from "@/components/icons";
-
-type Position = {
-  ticker: string; assetId: string; name: string; nameKo: string; symbol: string; issuer: string;
-  mint: string; amount: number; priceUsd: number; valueUsd: number; change24h: number | null;
-  sinceClosePct: number | null; sinceCloseUsd: number | null;
-};
-type Wallet = { address: string; krwPerUsd: number; totalUsd: number; sinceCloseUsd: number | null; positions: Position[]; otherTokens: number };
-
-// A real, public Solana wallet that holds several xStocks (from the CoinGecko Long Tail Builder Kit examples).
-const EXAMPLE = "4gtnFprfzM2CRtRZeh8BuscNFTKvkvF4Cfzb1uneuAJs";
 
 type PhantomProvider = { isPhantom?: boolean; connect: () => Promise<{ publicKey: { toString(): string } }> };
 
@@ -24,16 +17,18 @@ export default function WalletPage() {
   const { lang, ccy } = usePrefs();
   const [input, setInput] = useState("");
   const [address, setAddress] = useState<string | null>(null);
-  const [connectErr, setConnectErr] = useState<string | null>(null);
-  const { data, error, loading } = useJson<Wallet>(address ? `/api/wallet/${address}` : null, 60000);
+  const [connectErr, setConnectErr] = useState<Key | null>(null);
+  const { data: latest, error, loading } = useJson<WalletResponse>(address ? `/api/wallet/${address}` : null, REFRESH_MS.wallet);
+  // Never show one wallet's numbers under another address while the new one loads.
+  const data = latest && latest.address === address ? latest : null;
 
   async function connect() {
     setConnectErr(null);
     const w = window as unknown as { phantom?: { solana?: PhantomProvider }; solana?: PhantomProvider };
     const provider = w.phantom?.solana ?? w.solana;
     if (!provider?.isPhantom) {
-      window.open("https://phantom.app/", "_blank");
-      setConnectErr("Phantom not found");
+      window.open(LINKS.phantom, "_blank", "noopener");
+      setConnectErr("noPhantom");
       return;
     }
     try {
@@ -42,8 +37,8 @@ export default function WalletPage() {
       const pk = res.publicKey.toString();
       setInput(pk);
       setAddress(pk);
-    } catch (e) {
-      setConnectErr(String((e as Error).message || e));
+    } catch {
+      setConnectErr("connectFailed");
     }
   }
 
@@ -55,7 +50,7 @@ export default function WalletPage() {
           <h1 className="text-3xl font-black">{t("wallet", lang)}</h1>
           <p className="mt-2 text-sm text-muted">{t("readOnly", lang)}</p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
-            <button onClick={connect} className="rounded-xl bg-[#ab9ff2] px-4 py-2.5 font-bold text-black hover:brightness-110">
+            <button onClick={connect} className="rounded-xl bg-phantom px-4 py-2.5 font-bold text-black hover:brightness-110">
               {t("connect", lang)}
             </button>
             <span className="text-sm text-muted">{t("orPaste", lang)}</span>
@@ -63,14 +58,18 @@ export default function WalletPage() {
               className="flex flex-1 gap-2"
               onSubmit={(e) => {
                 e.preventDefault();
-                if (input.trim()) setAddress(input.trim());
+                const a = input.trim();
+                if (!a) return;
+                if (!isSolAddress(a)) return setConnectErr("badAddress");
+                setConnectErr(null);
+                setAddress(a);
               }}
             >
               <input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="e.g. 7xKX…"
-                aria-label="Solana address"
+                aria-label={t("addressLabel", lang)}
                 className="min-w-0 flex-1 rounded-xl border border-line bg-panel px-3 py-2.5 font-mono text-sm outline-none focus:border-accent"
               />
               <button className="rounded-xl border border-line px-4 py-2.5 text-sm hover:border-accent">{t("look", lang)}</button>
@@ -78,17 +77,17 @@ export default function WalletPage() {
           </div>
           <button
             onClick={() => {
-              setInput(EXAMPLE);
-              setAddress(EXAMPLE);
+              setInput(EXAMPLE_WALLET);
+              setAddress(EXAMPLE_WALLET);
             }}
             className="mt-3 inline-flex items-center gap-1.5 text-sm text-accent hover:underline"
           >
             {t("tryExample", lang)}<ArrowRight />
           </button>
-          {connectErr && <p className="mt-2 text-sm text-bad">{connectErr}</p>}
+          {connectErr && <p className="mt-2 text-sm text-bad">{t(connectErr, lang)}</p>}
         </section>
 
-        {address && !data && <p className="text-muted">{error ?? (loading ? t("loading", lang) : "")}</p>}
+        {address && !data && <p className="text-muted">{error ? t("error", lang) : loading ? t("loading", lang) : ""}</p>}
         {data && (
           <section className="rounded-2xl border border-line bg-panel p-5">
             <div className="flex flex-wrap items-end justify-between gap-2">

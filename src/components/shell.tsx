@@ -1,9 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { usePrefs } from "./providers";
+import { CURRENCIES, usePrefs } from "./providers";
 import { LogoMark } from "./icons";
-import { t } from "@/lib/i18n";
+import { LANGS, t, type Lang } from "@/lib/i18n";
+import { LINKS, REFRESH_MS } from "@/lib/config";
+import type { Currency } from "@/lib/types";
 import { duration, kst } from "@/lib/format";
 import { marketStatus } from "@/lib/session";
 
@@ -12,7 +14,7 @@ export function MarketBadge() {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     const first = setTimeout(() => setNow(Date.now()), 0);
-    const i = setInterval(() => setNow(Date.now()), 30000);
+    const i = setInterval(() => setNow(Date.now()), REFRESH_MS.marketBadge);
     return () => {
       clearTimeout(first);
       clearInterval(i);
@@ -46,8 +48,8 @@ export function Header() {
         <nav className="flex flex-wrap items-center gap-1.5 text-sm sm:gap-2">
           <Link href="/" className="whitespace-nowrap rounded-lg px-2 py-1.5 hover:bg-panel sm:px-3">{t("watchlist", lang)}</Link>
           <Link href="/wallet" className="whitespace-nowrap rounded-lg px-2 py-1.5 hover:bg-panel sm:px-3">{t("wallet", lang)}</Link>
-          <Toggle value={ccy} options={["KRW", "USD"]} onChange={(v) => setCcy(v as "KRW" | "USD")} />
-          <Toggle value={lang} options={["en", "ko"]} labels={{ en: "EN", ko: "한" }} onChange={(v) => setLang(v as "en" | "ko")} />
+          <Toggle<Currency> label={t("ccyLabel", lang)} value={ccy} options={CURRENCIES} onChange={setCcy} />
+          <Toggle<Lang> label={t("langLabel", lang)} value={lang} options={LANGS} labels={LANG_LABELS} onChange={setLang} />
         </nav>
       </div>
       <div className="mt-4"><MarketBadge /></div>
@@ -55,13 +57,16 @@ export function Header() {
   );
 }
 
-function Toggle({ value, options, labels, onChange }: { value: string; options: string[]; labels?: Record<string, string>; onChange: (v: string) => void }) {
+const LANG_LABELS: Record<Lang, string> = { en: "EN", ko: "한" };
+
+function Toggle<T extends string>({ label, value, options, labels, onChange }: { label: string; value: T; options: readonly T[]; labels?: Record<T, string>; onChange: (v: T) => void }) {
   return (
-    <div className="flex rounded-lg border border-line bg-panel p-0.5">
+    <div role="group" aria-label={label} className="flex rounded-lg border border-line bg-panel p-0.5">
       {options.map((o) => (
         <button
           key={o}
           onClick={() => onChange(o)}
+          aria-pressed={value === o}
           className={`rounded-md px-2.5 py-1 text-xs font-semibold ${value === o ? "bg-accent text-black" : "text-muted hover:text-text"}`}
         >
           {labels?.[o] ?? o}
@@ -76,11 +81,11 @@ export function Footer({ keyed }: { keyed?: boolean }) {
   return (
     <footer className="mx-auto mt-auto w-full max-w-6xl px-4 py-10 text-xs text-muted sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
-        <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-text">
-          <span className="rounded bg-[#8dc63f] px-1.5 py-0.5 font-bold text-black">CG</span>
+        <a href={LINKS.coingeckoApi} target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-text">
+          <span className="rounded bg-coingecko px-1.5 py-0.5 font-bold text-black">CG</span>
           Data by CoinGecko API
         </a>
-        <span>Quotes by Jupiter · Wallet reads by Solana RPC</span>
+        <span>{t("credits", lang)}</span>
       </div>
       {keyed === false && <p className="mt-3">{t("keyNote", lang)}</p>}
       <p className="mt-3 max-w-3xl">{t("disclaimer", lang)}</p>

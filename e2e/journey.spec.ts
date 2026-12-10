@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { EXAMPLE_WALLET as EXAMPLE } from "../src/lib/config";
 
-const EXAMPLE = "4gtnFprfzM2CRtRZeh8BuscNFTKvkvF4Cfzb1uneuAJs";
 const cards = (page: Page) => page.getByTestId("watchlist").locator('a[href^="/stock/"]');
 
 async function noSideScroll(page: Page) {
@@ -74,7 +74,7 @@ test.describe("Stock detail", () => {
 
     const rows = page.locator("table").first().locator("tbody tr");
     expect(await rows.count()).toBeGreaterThanOrEqual(2);
-    await expect(page.getByText(/a fair fill\.|a bit pricey\.|expensive right now\./).first()).toBeVisible();
+    await expect(page.getByText(/a fair fill\.|a bit pricey\.|expensive right now\.|cheaper than fair right now\./).first()).toBeVisible();
     await noSideScroll(page);
   });
 

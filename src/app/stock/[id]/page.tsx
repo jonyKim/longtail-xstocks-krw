@@ -8,39 +8,28 @@ import { SessionChart } from "@/components/chart";
 import { compact, money, pct, tone } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { PRESETS, presetLabel, verdict, verdictClass as vClass } from "@/lib/verdict";
+import { CHART_DAYS, jupiterSwapUrl, KRW_AMOUNT, REFRESH_MS } from "@/lib/config";
+import { isRoutable } from "@/lib/domain/best-fill";
+import type { AssetDetailResponse, QuoteResponse } from "@/lib/types";
 import { Answer } from "@/components/answer";
 import { ArrowLeft, ArrowUpRight, InfoTip, Star } from "@/components/icons";
-
-type SolToken = { coinId: string; symbol: string; issuer: string; mint: string; priceUsd: number | null; volumeUsd: number | null; image?: string };
-type Detail = {
-  krwPerUsd: number | null; keyed: boolean;
-  asset: { id: string; ticker: string; name: string; nameKo: string; image: string | null };
-  fairUsd: number | null; change24h: number | null; solanaTokens: SolToken[];
-  chart: { points: { t: number; p: number; s: "open" | "weeknight" | "weekend" }[] };
-  sinceClose: { changePct: number; closePrice: number; closeAt: number } | null;
-  pools: { name: string; address: string; dex: string | null; liquidityUsd: number; volume24hUsd: number }[] | null;
-};
-type QuoteRow = SolToken & {
-  routable: boolean; error?: string; shares?: number; effectivePriceUsd?: number;
-  priceImpactPct?: number; vsFairPct?: number | null; comparable?: boolean; active?: boolean; route?: string[];
-};
-type Quote = { krwAmount: number; usdAmount: number; fairUsd: number | null; best: string | null; results: QuoteRow[] };
-
 
 export default function StockPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { lang, ccy } = usePrefs();
-  const { data } = useJson<Detail>(`/api/asset/${id}`, 60000);
-  const [krw, setKrw] = useState(1_000_000);
+  const { data } = useJson<AssetDetailResponse>(`/api/asset/${id}`, REFRESH_MS.asset);
+  const [krw, setKrw] = useState<number>(KRW_AMOUNT.default);
   const [debounced, setDebounced] = useState(krw);
   useEffect(() => {
-    const h = setTimeout(() => setDebounced(krw), 500);
+    const h = setTimeout(() => setDebounced(krw), REFRESH_MS.amountDebounce);
     return () => clearTimeout(h);
   }, [krw]);
-  const { data: q, loading: qLoading, error: qError } = useJson<Quote>(`/api/quote?asset=${id}&krw=${debounced}`, 30000);
+  const { data: q, loading: qLoading, error: qError } = useJson<QuoteResponse>(`/api/quote?asset=${id}&krw=${debounced}`, REFRESH_MS.quote);
   const rate = data?.krwPerUsd ?? null;
   const fmt = (usd: number) => money(usd, ccy, rate);
-  const best = q?.results.find((r) => r.mint === q.best);
+  const routable = q?.results.filter(isRoutable) ?? [];
+  const unroutable = q?.results.filter((r) => !r.routable) ?? [];
+  const best = routable.find((r) => r.mint === q?.best);
   const v = verdict(best?.vsFairPct);
 
   return (
@@ -103,7 +92,7 @@ export default function StockPage({ params }: { params: Promise<{ id: string }> 
               <div className="mt-5">
                 <div className="text-xs uppercase tracking-wider text-muted">{t("bestPlace", lang)}</div>
                 {qError && !q ? (
-                  <p className="mt-2 text-sm text-muted">{qError}</p>
+                  <p className="mt-2 text-sm text-muted">{t("error", lang)}</p>
                 ) : !q || (qLoading && q.krwAmount !== debounced) ? (
                   <p className="mt-2 text-sm text-muted">{t("loading", lang)}</p>
                 ) : best ? (
@@ -113,17 +102,17 @@ export default function StockPage({ params }: { params: Promise<{ id: string }> 
                         {best.symbol} <span className="text-base font-medium text-muted">· {best.issuer}</span>
                       </div>
                       <div className="mt-1 text-sm tabular">
-                        {t("youGet", lang)} <b>{best.shares?.toFixed(4)}</b> {t("shares", lang)} · {t("effPrice", lang)} <b>{fmt(best.effectivePriceUsd!)}</b> ·{" "}
-                        <span className={v === "good" ? "text-good" : v === "warn" ? "text-warn" : "text-bad"}>
+                        {t("youGet", lang)} <b>{best.shares.toFixed(4)}</b> {t("shares", lang)} · {t("effPrice", lang)} <b>{fmt(best.effectivePriceUsd)}</b> ·{" "}
+                        <span className={vClass(v)}>
                           {pct(best.vsFairPct)} {t("vsFair", lang)}
                         </span>
                       </div>
                       {best.vsFairPct != null && (
-                        <Answer lang={lang} krw={debounced} ticker={data.asset.ticker} shares={best.shares!} vsFairPct={best.vsFairPct} issuer={best.issuer} className="mt-3 text-base sm:text-lg" />
+                        <Answer lang={lang} krw={debounced} ticker={data.asset.ticker} shares={best.shares} vsFairPct={best.vsFairPct} issuer={best.issuer} className="mt-3 text-base sm:text-lg" />
                       )}
                     </div>
                     <a
-                      href={`https://jup.ag/swap/USDC-${best.mint}`}
+                      href={jupiterSwapUrl(best.mint)}
                       target="_blank"
                       rel="noreferrer"
                       className="rounded-xl bg-accent px-5 py-3 text-center font-bold text-black hover:brightness-110"
@@ -146,39 +135,33 @@ export default function StockPage({ params }: { params: Promise<{ id: string }> 
                         <th>{t("issuer", lang)}</th>
                         <th className="text-right">{t("youGet", lang)}</th>
                         <th className="text-right">{t("effPrice", lang)}</th>
-                        <th className="text-right"><span className="inline-flex items-center gap-1">{t("vsFair", lang)}<InfoTip below end text={t("fairHelp", lang)} /></span></th>
+                        <th className="text-right"><span className="inline-flex items-center gap-1">{t("vsFair", lang)}<InfoTip below end label={t("whatDoesThisMean", lang)} text={t("fairHelp", lang)} /></span></th>
                         <th className="text-right">{t("volume", lang)}</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {q.results.filter((r) => r.routable).map((r) => (
+                      {routable.map((r) => (
                         <tr key={r.mint} className={`border-t border-line ${r.mint === q.best ? "bg-accent/5" : ""}`}>
-                          <td className="py-2 font-semibold"><span className="inline-flex items-center gap-1.5">{r.mint === q.best && <Star className="h-3.5 w-3.5 text-accent" />}{r.symbol}</span></td>
+                          <td className="py-2 font-semibold"><span className="inline-flex items-center gap-1.5">{r.mint === q.best && <Star className="h-3.5 w-3.5 text-accent" label={t("best", lang)} />}{r.symbol}</span></td>
                           <td className="text-muted">{r.issuer}</td>
-                          {r.routable ? (
-                            <>
-                              <td className="text-right">{r.shares?.toFixed(4)}</td>
-                              <td className="text-right">{fmt(r.effectivePriceUsd!)}</td>
-                              <td className={`text-right ${r.comparable ? vClass(verdict(r.vsFairPct)) : "text-muted"}`}>
-                                {r.comparable ? pct(r.vsFairPct) : t("unitDiffers", lang)}
-                                {r.comparable && !r.active && <div className="text-[10px] text-warn">{t("lowActivity", lang)}</div>}
-                              </td>
-                            </>
-                          ) : (
-                            <td colSpan={3} className="text-right text-muted">{t("noRouteRow", lang)}</td>
-                          )}
+                          <td className="text-right">{r.shares.toFixed(4)}</td>
+                          <td className="text-right">{fmt(r.effectivePriceUsd)}</td>
+                          <td className={`text-right ${r.comparable ? vClass(verdict(r.vsFairPct)) : "text-muted"}`}>
+                            {r.comparable ? pct(r.vsFairPct) : t("unitDiffers", lang)}
+                            {r.comparable && !r.active && <div className="text-[10px] text-warn">{t("lowActivity", lang)}</div>}
+                          </td>
                           <td className="text-right text-muted">{compact(r.volumeUsd, ccy, rate)}</td>
                         </tr>
                       ))}
-                      {q.results.some((r) => !r.routable) && (
+                      {unroutable.length > 0 && (
                         <tr className="border-t border-line">
                           <td colSpan={6} className="py-2 text-muted">
                             <details>
                               <summary className="cursor-pointer">
-                                {t("othersSummary", lang).replace("{n}", String(q.results.filter((r) => !r.routable).length))}
+                                {t("othersSummary", lang, { n: unroutable.length })}
                               </summary>
                               <ul className="mt-2 space-y-1 whitespace-normal">
-                                {q.results.filter((r) => !r.routable).map((r) => (
+                                {unroutable.map((r) => (
                                   <li key={r.mint}>
                                     <b className="text-text">{r.symbol}</b> · {r.issuer} · {t("volume", lang)} {compact(r.volumeUsd, ccy, rate)}
                                   </li>
@@ -192,15 +175,15 @@ export default function StockPage({ params }: { params: Promise<{ id: string }> 
                     </tbody>
                   </table>
                   <p className="mt-2 text-xs text-muted">
-                    {t("fairPrice", lang)}: {money(q.fairUsd, ccy, rate)} · {t("quoteNote", lang)}
+                    {t("fairPrice", lang)}: {money(q.fairUsd, ccy, rate)} · {t("quoteNote", lang, { s: REFRESH_MS.quote / 1000 })}
                   </p>
                 </div>
               )}
             </section>
 
             <section className="mt-6 rounded-2xl border border-line bg-panel p-5">
-              <div className="mb-2 text-xs uppercase tracking-wider text-muted">{t("chartTitle", lang)}</div>
-              <SessionChart points={data.chart.points} fmt={fmt} />
+              <div className="mb-2 text-xs uppercase tracking-wider text-muted">{t("chartTitle", lang, { n: CHART_DAYS })}</div>
+              <SessionChart points={data.chart.points} fmt={fmt} lang={lang} />
             </section>
 
             {data.pools && data.pools.length > 0 && (

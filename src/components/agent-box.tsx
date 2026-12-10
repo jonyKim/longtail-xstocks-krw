@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { MCP_PATH, REFRESH_MS, SITE_URL } from "@/lib/config";
 import { t } from "@/lib/i18n";
 import { usePrefs } from "./providers";
 
@@ -7,10 +8,10 @@ import { usePrefs } from "./providers";
 export function AgentBox() {
   const { lang } = usePrefs();
   const [copied, setCopied] = useState(false);
-  const [url, setUrl] = useState("https://longtail-xstocks-krw.vercel.app/api/mcp");
+  const [url, setUrl] = useState(`${SITE_URL}${MCP_PATH}`);
   useEffect(() => {
     // Show the address of the deployment the person is on (preview, local, or production).
-    const h = setTimeout(() => setUrl(`${window.location.origin}/api/mcp`), 0);
+    const h = setTimeout(() => setUrl(`${window.location.origin}${MCP_PATH}`), 0);
     return () => clearTimeout(h);
   }, []);
   return (
@@ -26,7 +27,7 @@ export function AgentBox() {
             try {
               await navigator.clipboard.writeText(url);
               setCopied(true);
-              setTimeout(() => setCopied(false), 2000);
+              setTimeout(() => setCopied(false), REFRESH_MS.copiedBadge);
             } catch {
               /* clipboard blocked: the URL is visible to copy by hand */
             }

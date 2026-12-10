@@ -18,7 +18,7 @@ Live app: **https://longtail-xstocks-krw.vercel.app** · Demo video: _(add link)
 
 ## How CoinGecko API is used
 
-CoinGecko is the source of every price, every token list and every chart in the app. All calls run on the server (`src/lib/cg.ts`), so the API key never reaches the browser, and responses are cached in memory to stay inside rate limits.
+CoinGecko is the source of every price, every token list and every chart in the app. All calls run on the server (`src/lib/adapters/coingecko.ts`), so the API key never reaches the browser, and responses are cached in memory to stay inside rate limits.
 
 | Feature | Endpoint | What we use it for |
 |---|---|---|
@@ -41,6 +41,14 @@ Attribution ("Data by CoinGecko API") is shown on every screen.
 
 The browser only talks to our own Next.js API routes. The server calls CoinGecko, Jupiter and Solana RPC, caches the answers (in memory with stale-while-revalidate, plus CDN cache headers on Vercel), and converts everything to won. The API key stays on the server; the app never holds funds or asks for a signature.
 
+The code is layered so each part has one job:
+
+- **Routes and MCP tools** (`src/app/api/*`) only parse input and format output. Both call the same services, so the web app and an AI assistant always get the same answer.
+- **Services** (`src/lib/services`) are the use cases: watchlist, stock detail, best fill, wallet.
+- **Domain** (`src/lib/domain`, `verdict.ts`, `session.ts`) holds the rules as pure functions, covered by unit tests.
+- **Ports and adapters** (`src/lib/ports.ts`, `src/lib/adapters`): the app describes what it needs (market data, swap quotes, chain reads) and one adapter per provider implements it. `src/lib/sources.ts` is the only file that names CoinGecko, Jupiter or Solana RPC as the chosen providers.
+- **Config and contract**: every tunable number and shared literal lives in `src/lib/config.ts`; the API response types shared by server, pages and MCP live in `src/lib/types.ts`.
+
 ```mermaid
 flowchart LR
   subgraph Browser
@@ -55,10 +63,10 @@ flowchart LR
     AQ["/api/quote"]
     AW["/api/wallet/address"]
   end
-  subgraph Lib["Server libraries"]
-    CG["cg.ts: CoinGecko client, key, TTL cache"]
+  subgraph Lib["Services, domain rules, adapters"]
+    CG["adapters/coingecko.ts: key, TTL cache"]
     SE["session.ts: NYSE hours and holidays"]
-    SO["solana.ts: RPC + Jupiter quotes"]
+    SO["adapters/jupiter.ts + solana-rpc.ts"]
   end
   CGAPI[("CoinGecko API: rwas, coins/markets, simple/price, market_chart, onchain pools")]
   JUP[("Jupiter quote API")]
@@ -90,9 +98,11 @@ cp .env.example .env.local   # optional: add COINGECKO_API_KEY
 npm run dev                  # http://localhost:3000
 ```
 
-Node 20 or newer. It runs **without any key** on the public CoinGecko API (slower, and the pools table is hidden). Add the free hackathon Analyst key as `COINGECKO_API_KEY`, or a free CoinGecko Demo key as `COINGECKO_DEMO_API_KEY`, for full speed and pools.
+Node 20.9 or newer. **Recommended:** add the free hackathon Analyst key as `COINGECKO_API_KEY`, or a free CoinGecko Demo key as `COINGECKO_DEMO_API_KEY`, for full speed and the pools table.
 
-Deploy: import the repo in Vercel, add `COINGECKO_API_KEY` (or `COINGECKO_DEMO_API_KEY`) as an environment variable, deploy. No database.
+It also runs **without any key** on the public CoinGecko API. The public rate limit makes the very first load slow (prices appear after roughly 20 to 30 seconds, and the "since US close" numbers fill in over the next minute), and the pools table is hidden. Later loads are served from cache.
+
+Deploy: import the repo in Vercel, add `COINGECKO_API_KEY` (or `COINGECKO_DEMO_API_KEY`) as an environment variable, deploy. No database. If you host it on your own domain, set `NEXT_PUBLIC_SITE_URL` so link previews and MCP answers point to it.
 
 ## How it decides "best place to buy"
 
@@ -103,19 +113,29 @@ For a won amount, we convert to USDC at the live rate and ask Jupiter for a quot
 - Gaps over 20% are treated as a different unit (for example a fractional token), not a premium.
 - Tokens with under $10K of 24h volume are shown but never recommended: they are often permissioned (KYC-gated) or hard to sell.
 
-The cheapest remaining token wins. Verdict: within 1% of fair = fair, within 3% = a bit pricey, otherwise expensive.
+The cheapest remaining token wins. Verdict: within 1% of fair = fair, up to 3% above = a bit pricey, more than that = expensive, and 1% or more below fair = cheaper than fair.
 
 ## Project layout
 
 ```
-src/lib/cg.ts          CoinGecko client (server only, cached)
-src/lib/solana.ts      Solana RPC + Jupiter quotes
-src/lib/session.ts     NYSE session logic (open / weeknight / weekend, last close)
-src/lib/data.ts        assembles assets, tokens, since-close moves
-src/app/api/*          market, asset detail, quote, wallet routes
-src/app/page.tsx       watchlist
-src/app/stock/[id]     best-fill comparison + session chart
-src/app/wallet         read-only wallet view
+src/lib/config.ts            every constant: limits, thresholds, cache lifetimes, refresh intervals, URLs
+src/lib/types.ts             API contract shared by routes, pages and MCP tools
+src/lib/ports.ts             interfaces for market data, swap quotes and chain reads
+src/lib/sources.ts           picks the provider behind each port
+src/lib/adapters/            coingecko.ts, jupiter.ts, solana-rpc.ts (server only)
+src/lib/services/            use cases: market, asset-detail, best-fill, wallet, catalog
+src/lib/domain/              pure rules: best-fill ranking, since-close move
+src/lib/session.ts           NYSE session logic (open / weeknight / weekend, last close)
+src/lib/verdict.ts           fair / a bit pricey / expensive / cheaper-than-fair and the one-sentence answer
+src/lib/cache.ts             bounded in-memory TTL cache with stale-while-revalidate
+src/lib/guard.ts             maps errors to JSON responses (400, 404, 502)
+src/app/api/*                thin routes: market, asset detail, quote, wallet
+src/app/api/mcp              read-only MCP server (3 tools) on the same services
+src/app/page.tsx             watchlist
+src/app/stock/[id]           best-fill comparison + session chart
+src/app/wallet               read-only wallet view
+tests/                       unit tests (Vitest)
+e2e/                         end-to-end tests (Playwright)
 ```
 
 ## Use it from an AI assistant (MCP)
@@ -131,6 +151,14 @@ Bamjang is also a remote MCP server at **`https://longtail-xstocks-krw.vercel.ap
 All tools are read-only (`readOnlyHint`). They never build or sign transactions: the assistant hands the person a Jupiter link and the person signs in their own wallet. That keeps Bamjang information-only and non-custodial, for people and for agents.
 
 ## Tests and demo recording
+
+Unit tests cover the rules that produce the numbers (market sessions and holidays, since-close move, best-fill ranking, verdict sentences, cache):
+
+```bash
+npm test            # Vitest, no network needed
+npm run typecheck
+npm run lint
+```
 
 End-to-end tests (Playwright) walk the whole journey on desktop and phone: watchlist, language and currency toggles, best-fill compare and re-quote, Jupiter link, session chart and pools, wallet by address, a mocked Phantom connect that asserts nothing is ever signed, and API input validation.
 

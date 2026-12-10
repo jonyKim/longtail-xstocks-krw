@@ -1,7 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { ASSETS } from "@/lib/assets";
+import { ASSETS, assetById } from "@/lib/assets";
+import { DEFAULT_ASSET_ID, jupiterSwapUrl, KRW_AMOUNT, REFRESH_MS } from "@/lib/config";
+import { isRoutable } from "@/lib/domain/best-fill";
+import type { QuoteResponse } from "@/lib/types";
 import { t } from "@/lib/i18n";
 import { PRESETS, presetLabel } from "@/lib/verdict";
 import { usePrefs } from "./providers";
@@ -9,19 +12,16 @@ import { useJson } from "./use-json";
 import { Answer } from "./answer";
 import { ArrowRight, ArrowUpRight } from "./icons";
 
-type Row = { mint: string; symbol: string; issuer: string; shares?: number; vsFairPct?: number | null };
-type Quote = { asset: { id: string }; krwAmount: number; best: string | null; results: Row[] };
-
 /** The whole product in one box: pick a stock and an amount, get the answer. */
 export function QuickAnswer() {
   const { lang } = usePrefs();
-  const [id, setId] = useState("nvidia");
-  const [krw, setKrw] = useState(1_000_000);
-  const { data: q, loading, error } = useJson<Quote>(`/api/quote?asset=${id}&krw=${krw}`, 30000);
-  const asset = ASSETS.find((a) => a.id === id)!;
+  const [id, setId] = useState(DEFAULT_ASSET_ID);
+  const [krw, setKrw] = useState<number>(KRW_AMOUNT.default);
+  const { data: q, loading, error } = useJson<QuoteResponse>(`/api/quote?asset=${id}&krw=${krw}`, REFRESH_MS.quote);
+  const asset = assetById(id) ?? ASSETS[0];
   // Only show an answer that matches what is selected now.
   const fresh = !!q && q.asset.id === id && q.krwAmount === krw;
-  const best = fresh ? q.results.find((r) => r.mint === q.best) : undefined;
+  const best = fresh ? q.results.filter(isRoutable).find((r) => r.mint === q.best) : undefined;
 
   return (
     <section aria-labelledby="ask" className="rounded-3xl border border-accent/40 bg-panel p-5 shadow-[0_20px_60px_-30px_rgba(255,209,102,.35)] sm:p-7">
@@ -55,7 +55,7 @@ export function QuickAnswer() {
       </div>
 
       <div className="mt-5 min-h-[88px]" aria-live="polite">
-        {best && best.shares && best.vsFairPct != null ? (
+        {best && best.vsFairPct != null ? (
           <Answer
             lang={lang}
             krw={krw}
@@ -80,7 +80,7 @@ export function QuickAnswer() {
         </Link>
         {best && (
           <a
-            href={`https://jup.ag/swap/USDC-${best.mint}`}
+            href={jupiterSwapUrl(best.mint)}
             target="_blank"
             rel="noreferrer"
             className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-accent px-4 text-sm font-bold text-black hover:brightness-110"
