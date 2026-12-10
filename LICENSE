@@ -1,0 +1,28 @@
+Copyright (c) 2026 jonyKim. All rights reserved.
+
+This repository is made public so that it can be reviewed and judged in the
+CoinGecko x Superteam "Long Tail" hackathon. It is source-available, not open
+source.
+
+You may view the source code, and clone, install and run it on your own
+machine, only to evaluate this project (for example as a hackathon judge,
+organizer or reviewer).
+
+Without prior written permission from the copyright holder, you may not:
+  - copy, modify, merge or create derivative works from this code, in whole or
+    in part, for any other purpose;
+  - publish, distribute, sublicense or sell it or any derivative work;
+  - use it, or any service built from it, for commercial purposes;
+  - host it as a public or commercial service.
+
+The names "Bamjang" and "밤장" and the app's design are part of this
+reservation.
+
+Third-party libraries listed in package.json keep their own licenses. Market
+data is provided by CoinGecko under CoinGecko's API terms.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.
+
+For licensing or partnership enquiries, open an issue on this repository.
