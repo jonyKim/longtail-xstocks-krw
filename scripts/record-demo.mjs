@@ -17,6 +17,7 @@ const size = { width: 1280, height: 800 };
 const C = KO
   ? {
       intro: "미국장이 잠든 밤, 한국 투자자는 깨어 있어요. 밤장은 솔라나의 토큰화 미국주식을 원화로 보여줘요.",
+      ask: "종목과 금액만 고르면 한 문장으로 답해요: 몇 주를 사는지, 적정가 대비 비싼지, 어디서 사야 하는지.",
       cards: "모든 카드는 CoinGecko 실시간 시세를 원화로 바꾼 값이에요. '미장 마감 후'는 미국 종가 이후 움직임이에요.",
       stock: "엔비디아에 100만 원을 넣는다면? 솔라나의 엔비디아 토큰마다 Jupiter 실견적을 받아 비교해요.",
       big: "5,000만 원으로 늘리면 유동성에 따라 판정이 달라져요.",
@@ -26,6 +27,7 @@ const C = KO
     }
   : {
       intro: "When Koreans are awake, Wall Street is asleep. Bamjang shows tokenized US stocks on Solana, in won.",
+      ask: "Pick a stock and an amount. One sentence answers: how many shares, is it a fair price, and where to buy.",
       cards: "Every card is live CoinGecko data converted to KRW. 'Since US close' is the move after Wall Street shut.",
       stock: "₩1,000,000 into NVIDIA tonight? We get a live Jupiter quote for every Solana NVIDIA token and compare.",
       big: "Raise it to ₩50,000,000 and the verdict reacts to real liquidity.",
@@ -68,15 +70,24 @@ async function caption(text, ms = 6000) {
 }
 const scrollTo = (sel) => page.locator(sel).first().evaluate((e) => e.scrollIntoView({ behavior: "smooth", block: "center" }));
 
-// 1. Watchlist
+// 1. The answer box, then the watchlist
 await page.goto(BASE);
-await page.locator('a[href^="/stock/"]').nth(12).waitFor();
+const ask = page.getByRole("region").first();
+await ask.getByRole("link", { name: /Jupiter/ }).waitFor();
 await caption(C.intro, 7000);
-await page.locator('a[href^="/stock/"]').first().hover();
+await caption(C.ask, 5000);
+await ask.getByRole("combobox").selectOption("tesla");
+await pause(3500);
+await ask.getByRole("button", { name: KO ? "1,000만원" : "₩10M" }).click();
+await pause(4000);
+const cards = page.getByTestId("watchlist").locator('a[href^="/stock/"]');
+await cards.nth(12).waitFor();
+await cards.first().evaluate((e) => e.scrollIntoView({ behavior: "smooth", block: "center" }));
+await cards.first().hover();
 await caption(C.cards, 7000);
 
 // 2. Best place to buy
-await page.locator('a[href="/stock/nvidia"]').click();
+await cards.filter({ hasText: "NVDA" }).click();
 await page.getByRole("link", { name: /Jupiter/ }).waitFor();
 await caption(C.stock, 9000);
 await scrollTo("table");

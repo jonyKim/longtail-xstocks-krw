@@ -96,7 +96,7 @@ export default function WalletPage() {
                 <div className="text-xs uppercase tracking-wider text-muted">{t("total", lang)}</div>
                 <div className="text-4xl font-black tabular">{money(data.totalUsd, ccy, data.krwPerUsd)}</div>
                 {data.sinceCloseUsd !== null && (
-                  <div className="mt-1 text-sm tabular">
+                  <div className="mt-2 text-lg tabular">
                     <span className="text-muted">{t("overnight", lang)} </span>
                     <span className={`font-semibold ${tone(data.sinceCloseUsd)}`}>
                       {data.sinceCloseUsd > 0 ? "+" : data.sinceCloseUsd < 0 ? "−" : ""}

@@ -31,3 +31,19 @@ export const Star = ({ className = "h-3.5 w-3.5" }: P) => (
     <path d="m12 2.5 2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" />
   </svg>
 );
+
+/** A small (i) that explains a term on hover, focus or tap. */
+export function InfoTip({ text, label = "What does this mean?", below = false, end = false }: { text: string; label?: string; below?: boolean; end?: boolean }) {
+  return (
+    <span className="group relative inline-flex align-middle">
+      <button type="button" aria-label={label} className="grid h-5 w-5 place-items-center rounded-full text-muted hover:text-text focus:text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-accent" onClick={(e) => e.preventDefault()}>
+        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" aria-hidden fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
+          <circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" />
+        </svg>
+      </button>
+      <span role="tooltip" className={`pointer-events-none invisible absolute z-20 w-64 ${below ? `${end ? "right-0" : "left-0"} top-full mt-2` : "bottom-full left-1/2 mb-2 -translate-x-1/2"} rounded-xl border border-line bg-panel-2 p-3 text-left text-xs font-normal normal-case leading-relaxed tracking-normal text-text opacity-0 shadow-xl transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100`}>
+        {text}
+      </span>
+    </span>
+  );
+}

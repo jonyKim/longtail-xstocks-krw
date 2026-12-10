@@ -26,6 +26,15 @@ const D = {
   fairPrice: { en: "Fair price (all issuers)", ko: "적정가 (전체 발행사 평균)" },
   allTokens: { en: "Every Solana token for this stock", ko: "이 종목의 솔라나 토큰 전체" },
   issuer: { en: "Issuer", ko: "발행사" },
+  othersSummary: { en: "{n} more tokens can't be bought on Jupiter right now", ko: "그 외 {n}개 토큰은 지금 Jupiter로 살 수 없어요" },
+  sinceCloseHelp: {
+    en: "How far the token moved after the last US market close (4 pm New York). This is the overnight move you can't see in your brokerage app.",
+    ko: "마지막 미국장 마감(뉴욕 오후 4시) 이후 토큰 가격이 얼마나 움직였는지예요. 증권사 앱에서는 볼 수 없는 밤사이 움직임이에요.",
+  },
+  fairHelp: {
+    en: "CoinGecko's price for this stock across all tokenized issuers. Paying close to it means you are not overpaying.",
+    ko: "모든 발행사의 토큰을 합쳐 CoinGecko가 계산한 이 종목의 가격이에요. 이 값에 가까울수록 손해 없이 사는 거예요.",
+  },
   noRouteRow: { en: "No Jupiter route right now · may need issuer KYC", ko: "지금은 Jupiter 경로 없음 · 발행사 KYC가 필요할 수 있어요" },
   pool: { en: "Pool", ko: "풀" },
   noRoute: { en: "Can't be bought with this amount", ko: "이 금액으로는 살 수 없어요" },
@@ -44,6 +53,11 @@ const D = {
     en: "Information only. Not investment advice, not a broker. Tokenized stocks may not be available where you live; check your local rules.",
     ko: "정보 제공용이며 투자 권유나 중개가 아닙니다. 거주 국가에 따라 토큰화 주식 거래가 제한될 수 있어요.",
   },
+  askTitle: { en: "Ask Bamjang: where should my won go tonight?", ko: "밤장에게 물어보세요: 오늘 밤 이 돈이면 어디서 살까?" },
+  askStock: { en: "Stock", ko: "종목" },
+  askAmount: { en: "Amount", ko: "금액" },
+  details: { en: "Compare every token", ko: "토큰별 비교 보기" },
+  quoting: { en: "Getting live Jupiter quotes…", ko: "Jupiter 실시간 견적 받는 중…" },
   loadingSlow: {
     en: "Fetching live prices from CoinGecko and Solana… the first load can take up to 30 seconds.",
     ko: "CoinGecko와 솔라나에서 실시간 시세를 가져오는 중이에요… 첫 로딩은 최대 30초 걸릴 수 있어요.",
