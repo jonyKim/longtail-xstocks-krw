@@ -26,10 +26,10 @@ export default function Image() {
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={mark} width={84} height={84} alt="" />
-          <div style={{ fontSize: 56, fontWeight: 800 }}>Bamjang</div>
+          <div style={{ fontSize: 56 }}>Bamjang</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-          <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.05 }}>US stocks after the bell, in won.</div>
+          <div style={{ fontSize: 64, lineHeight: 1.1 }}>US stocks after the bell, in won.</div>
           <div style={{ fontSize: 30, color: "#8d98b5" }}>
             Tokenized US stocks on Solana, priced in KRW, with the best place to buy.
           </div>
