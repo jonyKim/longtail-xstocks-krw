@@ -108,7 +108,7 @@ export default function WalletPage() {
             {data.positions.length === 0 ? (
               <p className="mt-6 text-sm text-muted">{t("noPositions", lang)}</p>
             ) : (
-              <table className="mt-6 w-full text-sm tabular">
+              <div className="mt-6 overflow-x-auto"><table className="w-full min-w-[600px] whitespace-nowrap text-sm tabular">
                 <thead className="text-left text-xs text-muted">
                   <tr>
                     <th className="py-2">{t("colStock", lang)}</th><th>{t("colToken", lang)}</th><th className="text-right">{t("colAmount", lang)}</th>
@@ -130,7 +130,7 @@ export default function WalletPage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             )}
           </section>
         )}
