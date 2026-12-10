@@ -90,9 +90,9 @@ cp .env.example .env.local   # optional: add COINGECKO_API_KEY
 npm run dev                  # http://localhost:3000
 ```
 
-Node 20 or newer. It runs **without any key** on the public CoinGecko API (slower, and the pools table is hidden). Add the free hackathon Analyst key as `COINGECKO_API_KEY` for full speed and pools.
+Node 20 or newer. It runs **without any key** on the public CoinGecko API (slower, and the pools table is hidden). Add the free hackathon Analyst key as `COINGECKO_API_KEY`, or a free CoinGecko Demo key as `COINGECKO_DEMO_API_KEY`, for full speed and pools.
 
-Deploy: import the repo in Vercel, add `COINGECKO_API_KEY` as an environment variable, deploy. No database.
+Deploy: import the repo in Vercel, add `COINGECKO_API_KEY` (or `COINGECKO_DEMO_API_KEY`) as an environment variable, deploy. No database.
 
 ## How it decides "best place to buy"
 

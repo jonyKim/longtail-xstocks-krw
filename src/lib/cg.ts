@@ -5,12 +5,15 @@
 import { cached } from "./cache";
 
 const KEY = process.env.COINGECKO_API_KEY || "";
+// Free Demo key from the CoinGecko developer dashboard. Uses the public base URL with its own header.
+const DEMO_KEY = KEY ? "" : process.env.COINGECKO_DEMO_API_KEY || "";
 // COINGECKO_API_BASE lets a proxy that injects the key (e.g. a network secret) use the pro API.
 const BASE =
   process.env.COINGECKO_API_BASE ||
   (KEY ? "https://pro-api.coingecko.com/api/v3" : "https://api.coingecko.com/api/v3");
 
-export const hasKey = () => Boolean(KEY) || BASE.includes("pro-api");
+export const hasKey = () => Boolean(KEY || DEMO_KEY) || BASE.includes("pro-api");
+const AUTH: Record<string, string> = KEY ? { "x-cg-pro-api-key": KEY } : DEMO_KEY ? { "x-cg-demo-api-key": DEMO_KEY } : {};
 
 export class CgError extends Error {
   constructor(public status: number, message: string) {
@@ -23,7 +26,7 @@ async function raw<T>(path: string, params: Record<string, string | number | boo
   const url = `${BASE}${path}${qs.size ? `?${qs}` : ""}`;
   for (let attempt = 0; attempt < 3; attempt++) {
     const r = await fetch(url, {
-      headers: { accept: "application/json", ...(KEY ? { "x-cg-pro-api-key": KEY } : {}) },
+      headers: { accept: "application/json", ...AUTH },
       cache: "no-store",
     });
     if (r.status === 429 && attempt < 2) {
