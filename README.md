@@ -1,8 +1,10 @@
-# 🌙 Bamjang (밤장): US stocks after the bell, in won
+# Bamjang (밤장): US stocks after the bell, in won
+
+> **Bamjang** (밤장, *bahm-jahng*) is Korean for **"night market"**: how Koreans talk about trading US stocks at night. Bamjang checks whether the price you'd pay is fair, overnight and on weekends, in won.
 
 **Track:** Consumer Apps · **Hackathon:** Long Tail by CoinGecko API × Superteam (Dec 2026)
 
-Korean retail investors hold a lot of US stocks, but Wall Street trades while Seoul sleeps. During the Korean day the US market is closed, yet tokenized versions of those stocks (xStocks, Ondo, Backpack, Securitize and more) keep trading 24/7 on Solana.
+Korean retail investors hold a lot of US stocks, but Wall Street's regular session runs while Seoul sleeps. Nasdaq added an overnight session in December 2026, yet it stops on weekends and its spreads widen, while tokenized versions of those stocks (xStocks, Ondo, Backpack, Securitize and more) keep trading 24/7 on Solana, weekends included, in your own wallet.
 
 Bamjang answers three questions a Korean investor actually asks in the evening:
 

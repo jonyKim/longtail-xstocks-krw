@@ -92,3 +92,13 @@ export const BRAND = {
   phantom: "#ab9ff2",
   coingecko: "#8dc63f",
 } as const;
+
+// ---------- US trading schedule (America/New_York) ----------
+/** Regular session. */
+export const REGULAR_HOURS = { open: "09:30", close: "16:00", earlyClose: "13:00" } as const;
+/**
+ * Since Dec 6, 2026 (Dec 7 11:00 KST) Nasdaq and NYSE Arca trade 23 hours a day, 5 days a week:
+ * from 21:00 the evening before a trading day until 20:00 on it, with a daily break 20:00-21:00
+ * (10:00-11:00 KST in winter). Weekends and holidays stay closed. Liquidity outside regular hours is thin.
+ */
+export const EXTENDED_HOURS = { start: "21:00", end: "20:00", since: "2026-12-07T02:00:00Z" } as const;

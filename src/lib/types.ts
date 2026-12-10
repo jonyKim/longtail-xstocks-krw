@@ -1,10 +1,10 @@
 // The API contract: what our routes return and what pages and MCP tools consume. One definition for all three.
 import type { Asset } from "./assets";
-import type { SessionKind } from "./session";
+import type { SessionKind, TradingWindow } from "./session";
 
 export type Currency = "KRW" | "USD";
 
-export type MarketStatus = { kind: SessionKind; nextChangeAt: number; lastCloseAt: number };
+export type MarketStatus = { kind: SessionKind; nextChangeAt: number; window: TradingWindow; windowChangeAt: number; lastCloseAt: number };
 export type SinceClose = { closeAt: number; closePrice: number; lastPrice: number; changePct: number };
 
 /** One Solana token of a tokenized stock, from one issuer. */

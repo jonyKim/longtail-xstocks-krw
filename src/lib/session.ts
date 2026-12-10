@@ -1,4 +1,5 @@
-// US market session logic (NYSE regular hours, 9:30-16:00 America/New_York).
+// US market session logic: regular hours (9:30-16:00 New York) and the 23-hour trading window.
+import { EXTENDED_HOURS, REGULAR_HOURS } from "./config";
 // Shared by server and client.
 export const NYSE_HOLIDAYS = [
   "2026-01-01", "2026-01-19", "2026-02-16", "2026-04-03", "2026-05-25", "2026-06-19",
@@ -24,9 +25,13 @@ function nyParts(t: number): NyParts {
 
 const MINUTE_MS = 60_000;
 const STEP_MS = 15 * MINUTE_MS;
-const OPEN = 9 * 60 + 30;
-const CLOSE = 16 * 60;
-const EARLY_CLOSE = 13 * 60;
+const hm = (s: string) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3, 5));
+const OPEN = hm(REGULAR_HOURS.open);
+const CLOSE = hm(REGULAR_HOURS.close);
+const EARLY_CLOSE = hm(REGULAR_HOURS.earlyClose);
+const EXT_START = hm(EXTENDED_HOURS.start);
+const EXT_END = hm(EXTENDED_HOURS.end);
+const EXT_SINCE = Date.parse(EXTENDED_HOURS.since);
 /** The calendar above is maintained by hand. After this date the holiday list is no longer complete. */
 export const CALENDAR_VALID_UNTIL = "2027-01-18";
 
@@ -76,7 +81,56 @@ export function lastCloseBefore(t: number): number {
   return x;
 }
 
+/**
+ * Where the 23-hour US trading day stands at t:
+ * - regular: 9:30-16:00 New York, deep liquidity
+ * - extended: pre-market, after-hours and the overnight session (thin liquidity, wide spreads)
+ * - break: the daily one-hour pause between two trading days
+ * - closed: weekend or holiday (only tokenized stocks trade)
+ */
+export type TradingWindow = "regular" | "extended" | "break" | "closed";
+
+export function windowAt(t: number): TradingWindow {
+  const p = nyParts(t);
+  if (isTradingDay(p) && p.minutes >= OPEN && p.minutes < closeMinutes(p)) return "regular";
+  if (t < EXT_SINCE) return "closed"; // before 23-hour trading began, outside regular hours counts as closed
+  const next = nyParts(t + (24 * 60 - p.minutes) * MINUTE_MS + MINUTE_MS); // the next calendar day in New York
+  if (p.minutes >= EXT_START) return isTradingDay(next) ? "extended" : "closed";
+  if (p.minutes < EXT_END) return isTradingDay(p) ? "extended" : "closed";
+  return isTradingDay(p) && isTradingDay(next) ? "break" : "closed";
+}
+
+/** Why the market is closed at t: the weekend (Fri 20:00 to Sun 21:00 New York) or a holiday. */
+export function closedReason(t: number): "weekend" | "holiday" {
+  const p = nyParts(t);
+  if (p.weekday === 6 || (p.weekday === 0 && p.minutes < EXT_START) || (p.weekday === 5 && p.minutes >= EXT_END)) return "weekend";
+  return "holiday";
+}
+
+function nextWindowChange(t: number): number {
+  const now = windowAt(t);
+  const x = t - (t % MINUTE_MS) + MINUTE_MS;
+  for (let i = 0; i < 4 * 24 * 8; i++) {
+    const y = x + i * STEP_MS;
+    if (windowAt(y) !== now) {
+      let lo = y - STEP_MS;
+      while (windowAt(lo) === now) lo += MINUTE_MS;
+      return lo;
+    }
+  }
+  return x;
+}
+
 export function marketStatus(t = Date.now()) {
   const kind = sessionAt(t);
-  return { kind, nextChangeAt: nextChange(t), lastCloseAt: lastCloseBefore(t) };
+  const window = windowAt(t);
+  return {
+    kind,
+    /** Next regular-session open or close. */
+    nextChangeAt: nextChange(t),
+    window,
+    /** When the current trading window ends (e.g. the break ends, or the weekend ends). */
+    windowChangeAt: nextWindowChange(t),
+    lastCloseAt: lastCloseBefore(t),
+  };
 }

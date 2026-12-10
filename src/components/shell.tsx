@@ -7,7 +7,7 @@ import { LANGS, t, type Lang } from "@/lib/i18n";
 import { LINKS, REFRESH_MS } from "@/lib/config";
 import type { Currency } from "@/lib/types";
 import { duration, kst } from "@/lib/format";
-import { marketStatus } from "@/lib/session";
+import { closedReason, marketStatus } from "@/lib/session";
 
 export function MarketBadge() {
   const { lang } = usePrefs();
@@ -22,14 +22,25 @@ export function MarketBadge() {
   }, []);
   if (now === null) return <div className="h-9" />;
   const s = marketStatus(now);
-  const open = s.kind === "open";
-  const label = open ? t("marketOpen", lang) : s.kind === "weekend" ? t("marketWeekend", lang) : t("marketNight", lang);
+  const w = s.window;
+  const isWeekend = closedReason(now) === "weekend";
+  const label =
+    w === "regular" ? t("winRegular", lang)
+    : w === "extended" ? t("winExtended", lang)
+    : w === "break" ? t("winBreak", lang)
+    : isWeekend ? t("winWeekend", lang) : t("winHoliday", lang);
+  // Regular session: count down to the close. Extended hours: to the regular open. Break or closed: to when trading resumes.
+  const [verb, at] =
+    w === "regular" ? [t("closesIn", lang), s.nextChangeAt]
+    : w === "extended" ? [t("regularOpensIn", lang), s.nextChangeAt]
+    : [t("resumesIn", lang), s.windowChangeAt];
+  const dot = w === "regular" ? "bg-good" : w === "extended" ? "bg-warn" : "bg-muted";
   return (
     <div className="inline-flex flex-wrap items-center gap-x-2 rounded-2xl border border-line bg-panel px-3 py-1.5 text-sm">
-      <span className={`h-2 w-2 rounded-full ${open ? "bg-good" : "bg-accent"} animate-pulse`} />
+      <span className={`h-2 w-2 rounded-full ${dot} animate-pulse`} />
       <span className="whitespace-nowrap font-medium">{label}</span>
       <span className="whitespace-nowrap text-muted">
-        · {open ? t("closesIn", lang) : t("opensIn", lang)} {duration(s.nextChangeAt - now, lang)} · {kst(s.nextChangeAt, lang)} KST
+        · {verb} {duration(at - now, lang)} · {kst(at, lang)} KST
       </span>
     </div>
   );

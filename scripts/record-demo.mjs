@@ -16,22 +16,22 @@ const EXAMPLE = "4gtnFprfzM2CRtRZeh8BuscNFTKvkvF4Cfzb1uneuAJs"; // keep in sync 
 const size = { width: 1280, height: 800 };
 const C = KO
   ? {
-      intro: "미국장이 잠든 밤, 한국 투자자는 깨어 있어요. 밤장은 솔라나의 토큰화 미국주식을 원화로 보여줘요.",
+      intro: "밤장: 정규장이 끝난 밤과 주말에도, 지금 가격이 적정한지 원화로 알려줘요.",
       ask: "종목과 금액만 고르면 한 문장으로 답해요: 몇 주를 사는지, 적정가 대비 비싼지, 어디서 사야 하는지.",
       cards: "모든 카드는 CoinGecko 실시간 시세를 원화로 바꾼 값이에요. '미장 마감 후'는 미국 종가 이후 움직임이에요.",
       stock: "엔비디아에 100만 원을 넣는다면? 솔라나의 엔비디아 토큰마다 Jupiter 실견적을 받아 비교해요.",
       big: "5,000만 원으로 늘리면 유동성에 따라 판정이 달라져요.",
-      chart: "음영은 미국장이 닫힌 시간이에요. 한국 투자자가 깨어 있는 바로 그 시간이죠.",
+      chart: "음영은 정규장 밖의 시간이에요. 유동성이 얇은 야간과 주말, 한국 투자자가 깨어 있는 바로 그 시간이죠.",
       wallet: "내 지갑: Phantom을 읽기 전용으로 연결해요. 서명은 절대 요청하지 않아요.",
       outro: "준비되면 Jupiter에서 직접 스왑. 자산은 늘 내 지갑에. 밤장: 미장이 닫혀도, 원화로.",
     }
   : {
-      intro: "When Koreans are awake, Wall Street is asleep. Bamjang shows tokenized US stocks on Solana, in won.",
+      intro: "Bamjang (밤장) is Korean for “night market”: is the price fair overnight and on weekends? Answered in won.",
       ask: "Pick a stock and an amount. One sentence answers: how many shares, is it a fair price, and where to buy.",
       cards: "Every card is live CoinGecko data converted to KRW. 'Since US close' is the move after Wall Street shut.",
       stock: "₩1,000,000 into NVIDIA tonight? We get a live Jupiter quote for every Solana NVIDIA token and compare.",
       big: "Raise it to ₩50,000,000 and the verdict reacts to real liquidity.",
-      chart: "Shaded hours are when Wall Street is closed: exactly when Korean investors trade.",
+      chart: "Shaded hours are outside the regular session: thin overnight trading and weekends, exactly when Korean investors are awake.",
       wallet: "My wallet: connect Phantom read-only. Bamjang never asks you to sign anything.",
       outro: "Ready? Open the best route in Jupiter and stay in self-custody. Bamjang: US stocks after the bell, in won.",
     };

@@ -2,14 +2,22 @@ export const LANGS = ["en", "ko"] as const;
 export type Lang = (typeof LANGS)[number];
 
 const D = {
+  nameGloss: {
+    en: "Bamjang (밤장) is Korean for “night market”: check the fair price of US stocks overnight and on weekends, in won.",
+    ko: "밤장: 정규장이 끝난 밤과 주말에도, 미국주식 적정가를 원화로 확인하세요.",
+  },
   tagline: { en: "US stocks after the bell, in won.", ko: "미장이 닫혀도, 원화로 보는 내 미국주식." },
   sub: {
-    en: "Tokenized US stocks trade 24/7 on Solana. See them in KRW, how far they moved since Wall Street closed, and which token gives your won the most shares.",
-    ko: "솔라나의 토큰화 미국주식은 24시간 거래돼요. 원화 가격, 미장 마감 이후 움직임, 그리고 같은 돈으로 어디서 가장 많이 살 수 있는지 보여드려요.",
+    en: "After the regular session, US stocks keep trading: overnight on thin liquidity, and as tokens on Solana 24/7, weekends included. Bamjang shows them in KRW, how far they moved since the regular close, and where your won buys the most at a fair price.",
+    ko: "정규장이 끝나도 미국주식은 거래돼요. 밤에는 유동성이 얇은 야간 세션으로, 솔라나에서는 토큰으로 주말까지 24시간. 밤장은 원화 가격, 정규장 마감 이후 움직임, 그리고 같은 돈으로 어디서 적정가에 가장 많이 살 수 있는지 보여드려요.",
   },
-  marketOpen: { en: "Wall Street is open", ko: "미국장 열림" },
-  marketNight: { en: "Wall Street is closed", ko: "미국장 마감" },
-  marketWeekend: { en: "Weekend · Wall Street closed", ko: "주말 · 미국장 휴장" },
+  winRegular: { en: "US regular session open", ko: "미국 정규장 열림" },
+  winExtended: { en: "US extended hours · thin liquidity", ko: "미국 시간외·야간 거래 중 · 유동성 얇음" },
+  winBreak: { en: "US daily break", ko: "미국장 일일 휴식" },
+  winWeekend: { en: "Weekend · US markets closed · tokens still trade", ko: "주말 · 미국장 휴장 · 토큰은 거래 중" },
+  winHoliday: { en: "US holiday · markets closed · tokens still trade", ko: "미국 휴장일 · 토큰은 거래 중" },
+  regularOpensIn: { en: "regular session in", ko: "정규장 개장까지" },
+  resumesIn: { en: "resumes in", ko: "재개까지" },
   opensIn: { en: "opens in", ko: "개장까지" },
   closesIn: { en: "closes in", ko: "마감까지" },
   sinceClose: { en: "Since US close", ko: "미장 마감 후" },
@@ -29,8 +37,8 @@ const D = {
   issuer: { en: "Issuer", ko: "발행사" },
   othersSummary: { en: "{n} more tokens can't be bought on Jupiter right now", ko: "그 외 {n}개 토큰은 지금 Jupiter로 살 수 없어요" },
   sinceCloseHelp: {
-    en: "How far the token moved after the last US market close (4 pm New York). This is the overnight move you can't see in your brokerage app.",
-    ko: "마지막 미국장 마감(뉴욕 오후 4시) 이후 토큰 가격이 얼마나 움직였는지예요. 증권사 앱에서는 볼 수 없는 밤사이 움직임이에요.",
+    en: "How far the token moved after the last regular-session close (4 pm New York). Overnight sessions trade too, but on thin liquidity, and on weekends only tokens trade.",
+    ko: "마지막 정규장 마감(뉴욕 오후 4시) 이후 토큰 가격이 얼마나 움직였는지예요. 야간 세션도 거래되지만 유동성이 얇고, 주말에는 토큰만 거래돼요.",
   },
   fairHelp: {
     en: "CoinGecko's price for this stock across all tokenized issuers. Paying close to it means you are not overpaying.",
@@ -40,7 +48,7 @@ const D = {
   pool: { en: "Pool", ko: "풀" },
   noRoute: { en: "Can't be bought with this amount", ko: "이 금액으로는 살 수 없어요" },
   openJup: { en: "Open in Jupiter", ko: "Jupiter에서 열기" },
-  chartTitle: { en: "Last {n} days · shaded = Wall Street closed", ko: "최근 {n}일 · 음영 = 미장 마감 시간" },
+  chartTitle: { en: "Last {n} days · shaded = outside regular hours", ko: "최근 {n}일 · 음영 = 정규장 외 시간" },
   chartOpen: { en: "US open", ko: "미국장 열림" },
   chartClosed: { en: "US closed", ko: "미국장 마감" },
   chartWeekend: { en: "weekend", ko: "주말" },
@@ -86,7 +94,7 @@ const D = {
   },
   how1t: { en: "Watch in won", ko: "원화로 보기" },
   how1: {
-    en: "{n} US stocks and ETFs priced in KRW, with how far each moved since Wall Street closed.",
+    en: "{n} US stocks and ETFs priced in KRW, with how far each moved since the last regular close.",
     ko: "미국주식·ETF {n}종을 원화로, 미장 마감 이후 얼마나 움직였는지와 함께 보여줘요.",
   },
   how2t: { en: "Compare where to buy", ko: "어디서 살지 비교" },
@@ -112,7 +120,7 @@ const D = {
   unitDiffers: { en: "different unit", ko: "단위 다름" },
   lowActivity: { en: "barely traded · may need KYC", ko: "거래 거의 없음 · KYC 필요 가능" },
   tryExample: { en: "Try an example xStocks wallet", ko: "예시 xStocks 지갑으로 보기" },
-  overnight: { en: "Since Wall Street closed:", ko: "미장 마감 이후:" },
+  overnight: { en: "Since the regular close:", ko: "미장 마감 이후:" },
   colStock: { en: "Stock", ko: "종목" },
   colToken: { en: "Token", ko: "토큰" },
   colAmount: { en: "Amount", ko: "수량" },

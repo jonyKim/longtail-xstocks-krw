@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Bamjang · US stocks after the bell, in won",
   description:
-    "For Korean investors in US stocks: when Wall Street is closed, see tokenized US stocks on Solana in KRW, how far they moved since the close, and where your won buys the most.",
+    "For Korean investors in US stocks: when Wall Street's regular session is closed, see tokenized US stocks on Solana in KRW, how far they moved since the close, and where your won buys the most.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

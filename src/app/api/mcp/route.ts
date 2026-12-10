@@ -57,7 +57,7 @@ const handler = createMcpHandler(
         title: "US stocks after the bell, in won",
         description:
           `Tokenized US stocks and ETFs on Solana (${TICKERS}) priced in Korean won, ` +
-          `with the move since the last US market close and whether Wall Street is open now. ${ATTRIBUTION}.`,
+          `with the move since the last US market close and whether the US regular session is open now. ${ATTRIBUTION}.`,
         inputSchema: z.object({}),
         annotations: readOnly,
       },
@@ -72,7 +72,9 @@ const handler = createMcpHandler(
           sinceUsClosePct: a.sinceClose ? round2(a.sinceClose.changePct) : null,
         }));
         const summary =
-          `Wall Street is ${m.market.kind === "open" ? "open" : "closed"}. USD/KRW ${rate ? rate.toFixed(1) : "n/a"}. ` +
+          `US trading window: ${
+            { regular: "regular session (deep liquidity)", extended: "extended/overnight hours (thin liquidity)", break: "daily break", closed: "closed (weekend or holiday; tokens still trade)" }[m.market.window]
+          }. USD/KRW ${rate ? rate.toFixed(1) : "n/a"}. ` +
           rows
             .map(
               (r) =>
@@ -163,7 +165,7 @@ const handler = createMcpHandler(
         const overnight = w.sinceCloseUsd != null ? Math.round(w.sinceCloseUsd * rate) : null;
         const summary = positions.length
           ? `${positions.length} tokenized US stock positions worth ${won(total)}` +
-            (overnight != null ? `, ${overnight >= 0 ? "+" : "−"}${won(Math.abs(overnight))} since Wall Street closed.` : ".")
+            (overnight != null ? `, ${overnight >= 0 ? "+" : "−"}${won(Math.abs(overnight))} since the last US regular close.` : ".")
           : "No tokenized US stocks tracked by Bamjang in this wallet.";
         return text(summary, { address, totalKrw: total, sinceUsCloseKrw: overnight, positions });
       }),

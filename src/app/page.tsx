@@ -31,6 +31,7 @@ export default function Home() {
       <Header />
       <main className="mx-auto w-full max-w-6xl px-4 sm:px-6">
         <section className="py-8">
+          <p className="mb-3 text-sm text-accent">{t("nameGloss", lang)}</p>
           <h1 className="text-3xl font-black tracking-tight sm:text-5xl">{t("tagline", lang)}</h1>
           <p className="mt-3 max-w-2xl text-muted">{t("sub", lang)}</p>
           {data?.krwPerUsd && (

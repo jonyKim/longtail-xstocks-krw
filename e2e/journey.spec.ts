@@ -12,7 +12,7 @@ test.describe("Watchlist", () => {
   test("shows 13 stocks in won with since-close and attribution", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/after the bell/);
-    await expect(page.getByText(/Wall Street is (open|closed)|Weekend/)).toBeVisible();
+    await expect(page.getByText(/US regular session open|US extended hours|US daily break|Weekend|US holiday/)).toBeVisible();
     await expect(cards(page)).toHaveCount(13);
     await expect(cards(page).first()).toContainText("₩");
     await expect(cards(page).first()).toContainText("Since US close");
