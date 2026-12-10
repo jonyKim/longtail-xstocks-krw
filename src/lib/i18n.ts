@@ -50,6 +50,12 @@ const D = {
   unitDiffers: { en: "different unit", ko: "단위 다름" },
   lowActivity: { en: "barely traded · may need KYC", ko: "거래 거의 없음 · KYC 필요 가능" },
   tryExample: { en: "Try an example xStocks wallet", ko: "예시 xStocks 지갑으로 보기" },
+  overnight: { en: "Since Wall Street closed:", ko: "미장 마감 이후:" },
+  colStock: { en: "Stock", ko: "종목" },
+  colToken: { en: "Token", ko: "토큰" },
+  colAmount: { en: "Amount", ko: "수량" },
+  colValue: { en: "Value", ko: "평가액" },
+  quoteNote: { en: "Live Jupiter quotes (USDC → token), refreshed every 30s.", ko: "Jupiter 실시간 견적 (USDC → 토큰), 30초마다 갱신." },
   keyNote: {
     en: "Running on the public CoinGecko API. Add COINGECKO_API_KEY for pools and higher limits.",
     ko: "공개 CoinGecko API로 동작 중이에요. API 키를 넣으면 풀 정보가 보이고 한도가 늘어나요.",

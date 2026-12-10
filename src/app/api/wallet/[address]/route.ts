@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getKrwRate } from "@/lib/cg";
-import { loadAssets } from "@/lib/data";
+import { hourlyFor, loadAssets, pool, sinceClose } from "@/lib/data";
 import { getWalletTokens, isSolAddress } from "@/lib/solana";
 
 // Read-only: tokenized US stocks held by a Solana wallet, valued in won.
@@ -31,6 +31,27 @@ export async function GET(_req: Request, { params }: { params: Promise<{ address
       };
     })
     .sort((a, b) => b.valueUsd - a.valueUsd);
+  // "While you slept / while Wall Street was closed": how much each holding moved since the last US close.
+  const overnight = await pool(positions.slice(0, 10), 3, async (p) => {
+    const coinId = byMint.get(p.mint)!.token.coinId;
+    const sc = sinceClose(await hourlyFor(coinId, 3));
+    return sc ? { pct: sc.changePct, usd: p.amount * (sc.lastPrice - sc.closePrice) } : null;
+  });
+  const withOvernight = positions.map((p, i) => ({
+    ...p,
+    sinceClosePct: overnight[i]?.pct ?? null,
+    sinceCloseUsd: overnight[i]?.usd ?? null,
+  }));
   const totalUsd = positions.reduce((s, p) => s + p.valueUsd, 0);
-  return NextResponse.json({ updatedAt: Date.now(), address, krwPerUsd, totalUsd, positions, otherTokens: holdings.length - positions.length });
+  const known = overnight.filter(Boolean) as { usd: number }[];
+  const sinceCloseUsd = known.length ? known.reduce((s, o) => s + o.usd, 0) : null;
+  return NextResponse.json({
+    updatedAt: Date.now(),
+    address,
+    krwPerUsd,
+    totalUsd,
+    sinceCloseUsd,
+    positions: withOvernight,
+    otherTokens: holdings.length - positions.length,
+  });
 }

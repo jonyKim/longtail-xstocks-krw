@@ -1,36 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🌙 Bamjang (밤장): US stocks after the bell, in won
 
-## Getting Started
+**Track:** Consumer Apps · **Hackathon:** Long Tail by CoinGecko API × Superteam (Dec 2026)
 
-First, run the development server:
+Korean retail investors hold a lot of US stocks, but Wall Street trades while Seoul sleeps. During the Korean day the US market is closed, yet tokenized versions of those stocks (xStocks, Ondo, Backpack, Securitize and more) keep trading 24/7 on Solana.
+
+Bamjang answers three questions a Korean investor actually asks in the evening:
+
+1. **"What is my stock worth right now, in won?"** Live prices of 13 US stocks and ETFs in KRW, with how far each has moved **since Wall Street closed**, and a clock that tells you when the US opens in KST.
+2. **"If I spend ₩1,000,000 tonight, where do I get the most shares?"** Every Solana token for the same stock, compared side by side with **live Jupiter quotes**: shares you get, your real price per share, and the gap to the fair price across all issuers. A plain-language verdict (fair / a bit pricey / expensive) and one tap to open the best route in Jupiter.
+3. **"How did my portfolio do overnight?"** Connect Phantom (read-only) or paste any address to see your tokenized US stocks in won, and how much they moved since the US close.
+
+Live app: _(add your deployment URL)_ · Demo video: _(add link)_
+
+| Watchlist | Best place to buy | Wallet |
+|---|---|---|
+| ![Watchlist](docs/watchlist.png) | ![Best fill](docs/best-fill.png) | ![Wallet](docs/wallet.png) |
+
+## How CoinGecko API is used
+
+CoinGecko is the source of every price, every token list and every chart in the app. All calls run on the server (`src/lib/cg.ts`), so the API key never reaches the browser, and responses are cached in memory to stay inside rate limits.
+
+| Feature | Endpoint | What we use it for |
+|---|---|---|
+| Which tokens exist for each stock | `/rwas/{id}?tokens=true&tokenized_market_data=true` | All issuers of the same stock, each token's Solana mint (`platforms.solana`), and the aggregated "fair" price across issuers |
+| Token prices and volume | `/coins/markets?ids=…` | Price, 24h change and 24h volume of every Solana token, in one call |
+| Won conversion | `/simple/price?ids=usd-coin&vs_currencies=usd,krw` | Live USD/KRW rate |
+| Move since the US close, 7-day chart | `/coins/{id}/market_chart?days=7` | Hourly prices, tagged by NYSE session (open, weeknight, weekend) to find the last close price |
+| Where it trades on Solana | `/onchain/networks/solana/tokens/{mint}/pools` | Top pools, liquidity and volume (with an API key) |
+
+Attribution ("Data by CoinGecko API") is shown on every screen.
+
+## How Solana is used
+
+- **Onchain data:** every comparison is about Solana tokens (mints from CoinGecko, decimals read from the mint accounts over Solana RPC with `getMultipleAccounts`).
+- **Live execution quotes:** Jupiter (`/swap/v1/quote`) routes USDC into each token across Solana DEXs, so the "best place to buy" is based on what you would actually receive, not a quoted price.
+- **Wallet:** Phantom connect (read-only, nothing is signed) or any pasted address. Balances come from Solana RPC `getTokenAccountsByOwner` for both the SPL Token and Token-2022 programs (xStocks are Token-2022).
+- **Action:** the best route opens in Jupiter to swap, so the user stays in self-custody.
+
+## Run it locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/jonyKim/longtail-xstocks-krw
+cd longtail-xstocks-krw
+npm install
+cp .env.example .env.local   # optional: add COINGECKO_API_KEY
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Node 20 or newer. It runs **without any key** on the public CoinGecko API (slower, and the pools table is hidden). Add the free hackathon Analyst key as `COINGECKO_API_KEY` for full speed and pools.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Deploy: import the repo in Vercel, add `COINGECKO_API_KEY` as an environment variable, deploy. No database.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## How it decides "best place to buy"
 
-## Learn More
+For a won amount, we convert to USDC at the live rate and ask Jupiter for a quote into every Solana token of that stock. For each token:
 
-To learn more about Next.js, take a look at the following resources:
+- **Your price per share** = USDC spent ÷ tokens received.
+- **vs fair price** = your price ÷ CoinGecko's aggregated price across all issuers − 1.
+- Gaps over 20% are treated as a different unit (for example a fractional token), not a premium.
+- Tokens with under $10K of 24h volume are shown but never recommended: they are often permissioned (KYC-gated) or hard to sell.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The cheapest remaining token wins. Verdict: under 0.5% = fair, under 2% = a bit pricey, otherwise expensive.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project layout
 
-## Deploy on Vercel
+```
+src/lib/cg.ts          CoinGecko client (server only, cached)
+src/lib/solana.ts      Solana RPC + Jupiter quotes
+src/lib/session.ts     NYSE session logic (open / weeknight / weekend, last close)
+src/lib/data.ts        assembles assets, tokens, since-close moves
+src/app/api/*          market, asset detail, quote, wallet routes
+src/app/page.tsx       watchlist
+src/app/stock/[id]     best-fill comparison + session chart
+src/app/wallet         read-only wallet view
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Built during the hackathon
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Everything in this repository was built from 10 Dec 2026 for Long Tail.
+
+## Disclaimer
+
+Information only. Not investment advice and not a broker: Bamjang never holds funds, never signs transactions, and sends users to Jupiter to swap themselves. Tokenized stocks may not be available to residents of every country; check your local rules.
