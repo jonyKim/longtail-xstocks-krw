@@ -26,7 +26,7 @@ export function MarketBadge() {
       <span className={`h-2 w-2 rounded-full ${open ? "bg-good" : "bg-accent"} animate-pulse`} />
       <span className="font-medium">{label}</span>
       <span className="text-muted">
-        · {open ? t("closesIn", lang) : t("opensIn", lang)} {duration(s.nextChangeAt - now, lang)} ({kst(s.nextChangeAt)} KST)
+        · {open ? t("closesIn", lang) : t("opensIn", lang)} {duration(s.nextChangeAt - now, lang)} ({kst(s.nextChangeAt, lang)} KST)
       </span>
     </div>
   );

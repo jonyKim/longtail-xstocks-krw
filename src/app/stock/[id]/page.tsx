@@ -143,7 +143,7 @@ export default function StockPage({ params }: { params: Promise<{ id: string }> 
                   <table className="w-full text-sm tabular">
                     <thead className="text-left text-xs text-muted">
                       <tr>
-                        <th className="py-2">Token</th>
+                        <th className="py-2">{t("colToken", lang)}</th>
                         <th>{t("issuer", lang)}</th>
                         <th className="text-right">{t("youGet", lang)}</th>
                         <th className="text-right">{t("effPrice", lang)}</th>
@@ -174,7 +174,7 @@ export default function StockPage({ params }: { params: Promise<{ id: string }> 
                     </tbody>
                   </table>
                   <p className="mt-2 text-xs text-muted">
-                    {t("fairPrice", lang)}: {money(q.fairUsd, ccy, rate)} · Live Jupiter quotes, USDC → token, refreshed every 30s.
+                    {t("fairPrice", lang)}: {money(q.fairUsd, ccy, rate)} · {t("quoteNote", lang)}
                   </p>
                 </div>
               )}

@@ -10,8 +10,9 @@ import { t } from "@/lib/i18n";
 type Position = {
   ticker: string; assetId: string; name: string; nameKo: string; symbol: string; issuer: string;
   mint: string; amount: number; priceUsd: number; valueUsd: number; change24h: number | null;
+  sinceClosePct: number | null; sinceCloseUsd: number | null;
 };
-type Wallet = { address: string; krwPerUsd: number; totalUsd: number; positions: Position[]; otherTokens: number };
+type Wallet = { address: string; krwPerUsd: number; totalUsd: number; sinceCloseUsd: number | null; positions: Position[]; otherTokens: number };
 
 // A real, public Solana wallet that holds several xStocks (from the CoinGecko Long Tail Builder Kit examples).
 const EXAMPLE = "4gtnFprfzM2CRtRZeh8BuscNFTKvkvF4Cfzb1uneuAJs";
@@ -92,6 +93,15 @@ export default function WalletPage() {
               <div>
                 <div className="text-xs uppercase tracking-wider text-muted">{t("total", lang)}</div>
                 <div className="text-4xl font-black tabular">{money(data.totalUsd, ccy, data.krwPerUsd)}</div>
+                {data.sinceCloseUsd !== null && (
+                  <div className="mt-1 text-sm tabular">
+                    <span className="text-muted">{t("overnight", lang)} </span>
+                    <span className={`font-semibold ${tone(data.sinceCloseUsd)}`}>
+                      {data.sinceCloseUsd > 0 ? "+" : data.sinceCloseUsd < 0 ? "−" : ""}
+                      {money(Math.abs(data.sinceCloseUsd), ccy, data.krwPerUsd)}
+                    </span>
+                  </div>
+                )}
               </div>
               <div className="font-mono text-xs text-muted">{data.address.slice(0, 6)}…{data.address.slice(-6)}</div>
             </div>
@@ -101,8 +111,8 @@ export default function WalletPage() {
               <table className="mt-6 w-full text-sm tabular">
                 <thead className="text-left text-xs text-muted">
                   <tr>
-                    <th className="py-2">Stock</th><th>Token</th><th className="text-right">Amount</th>
-                    <th className="text-right">Value</th><th className="text-right">{t("today", lang)}</th>
+                    <th className="py-2">{t("colStock", lang)}</th><th>{t("colToken", lang)}</th><th className="text-right">{t("colAmount", lang)}</th>
+                    <th className="text-right">{t("colValue", lang)}</th><th className="text-right">{t("sinceClose", lang)}</th><th className="text-right">{t("today", lang)}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -115,6 +125,7 @@ export default function WalletPage() {
                       <td className="text-muted">{p.symbol} · {p.issuer}</td>
                       <td className="text-right">{p.amount.toLocaleString("en-US", { maximumFractionDigits: 4 })}</td>
                       <td className="text-right font-semibold">{money(p.valueUsd, ccy, data.krwPerUsd)}</td>
+                      <td className={`text-right ${tone(p.sinceClosePct)}`}>{pct(p.sinceClosePct)}</td>
                       <td className={`text-right ${tone(p.change24h)}`}>{pct(p.change24h)}</td>
                     </tr>
                   ))}

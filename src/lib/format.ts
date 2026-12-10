@@ -31,5 +31,5 @@ export function duration(ms: number, lang: "en" | "ko") {
   return h ? `${h}h ${mm}m` : `${mm}m`;
 }
 
-export const kst = (ms: number) =>
-  new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", weekday: "short" }).format(ms);
+export const kst = (ms: number, lang: "en" | "ko" = "en") =>
+  new Intl.DateTimeFormat(lang === "ko" ? "ko-KR" : "en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", weekday: "short" }).format(ms);
