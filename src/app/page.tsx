@@ -5,6 +5,8 @@ import { usePrefs } from "@/components/providers";
 import { useJson } from "@/components/use-json";
 import { money, pct, tone } from "@/lib/format";
 import { t } from "@/lib/i18n";
+import { QuickAnswer } from "@/components/quick-answer";
+import { InfoTip } from "@/components/icons";
 
 type Row = {
   id: string; ticker: string; name: string; nameKo: string; image: string | null;
@@ -27,6 +29,7 @@ export default function Home() {
             <p className="mt-3 text-xs text-muted tabular">USD/KRW {data.krwPerUsd.toFixed(1)}</p>
           )}
         </section>
+        <div className="mb-8"><QuickAnswer /></div>
         <section className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
           {(["1", "2", "3"] as const).map((n) => (
             <div key={n} className="rounded-2xl border border-line bg-panel/60 p-4">
@@ -52,7 +55,12 @@ export default function Home() {
             </div>
           </>
         )}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {data && (
+          <p className="mb-3 flex items-center gap-1 text-sm text-muted">
+            {t("sinceClose", lang)} <InfoTip below text={t("sinceCloseHelp", lang)} />
+          </p>
+        )}
+        <div data-testid="watchlist" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {data?.assets.map((a) => (
             <Link
               key={a.id}
@@ -74,12 +82,12 @@ export default function Home() {
                 </div>
                 <div className="text-right">
                   <div className="text-lg font-bold tabular">{money(a.fairUsd, ccy, data.krwPerUsd)}</div>
-                  <div className={`text-xs tabular ${tone(a.change24h)}`}>{t("today", lang)} {pct(a.change24h)}</div>
+                  <div className="text-xs tabular text-muted">{t("today", lang)} <span className={tone(a.change24h)}>{pct(a.change24h)}</span></div>
                 </div>
               </div>
               <div className="mt-4 flex items-center justify-between rounded-xl bg-bg/60 px-3 py-2 text-sm">
                 <span className="text-muted">{t("sinceClose", lang)}</span>
-                <span className={`font-semibold tabular ${tone(a.sinceClose?.changePct)}`}>{pct(a.sinceClose?.changePct)}</span>
+                <span className={`text-lg font-bold tabular ${tone(a.sinceClose?.changePct)}`}>{pct(a.sinceClose?.changePct)}</span>
               </div>
               <div className="mt-2 text-xs text-muted">
                 {a.solanaTokens} {lang === "ko" ? "" : " "}{t("tokensOnSolana", lang)}

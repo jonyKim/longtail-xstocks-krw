@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const EXAMPLE = "4gtnFprfzM2CRtRZeh8BuscNFTKvkvF4Cfzb1uneuAJs";
-const cards = (page: Page) => page.locator('a[href^="/stock/"]');
+const cards = (page: Page) => page.getByTestId("watchlist").locator('a[href^="/stock/"]');
 
 async function noSideScroll(page: Page) {
   const [sw, w] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
@@ -43,6 +43,21 @@ test.describe("Watchlist", () => {
   });
 });
 
+test.describe("Ask Bamjang (home answer)", () => {
+  test("answers in one sentence and follows the selected stock", async ({ page }) => {
+    await page.goto("/");
+    const box = page.getByRole("region", { name: /Ask Bamjang/ });
+    await expect(box.getByText(/Right now, ₩1,000,000 buys [\d.]+ shares of NVDA/)).toBeVisible();
+    await expect(box.getByRole("link", { name: /Open in Jupiter/ })).toHaveAttribute("href", /jup\.ag\/swap\/USDC-/);
+    await box.getByLabel("Stock").selectOption("tesla");
+    await expect(box.getByText(/shares of TSLA/)).toBeVisible();
+    await box.getByRole("button", { name: "₩10M" }).click();
+    await expect(box.getByText(/₩10,000,000 buys [\d.]+ shares of TSLA/)).toBeVisible();
+    await box.getByRole("link", { name: /Compare every token/ }).click();
+    await expect(page).toHaveURL(/\/stock\/tesla/);
+  });
+});
+
 test.describe("Stock detail", () => {
   test("compares every Solana token and links the best one to Jupiter", async ({ page }) => {
     await page.goto("/");
@@ -59,7 +74,7 @@ test.describe("Stock detail", () => {
 
     const rows = page.locator("table").first().locator("tbody tr");
     expect(await rows.count()).toBeGreaterThanOrEqual(2);
-    await expect(page.getByText(/Fair fill|A bit pricey|Expensive right now/)).toBeVisible();
+    await expect(page.getByText(/a fair fill\.|a bit pricey\.|expensive right now\./).first()).toBeVisible();
     await noSideScroll(page);
   });
 

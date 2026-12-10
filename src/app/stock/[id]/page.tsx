@@ -7,7 +7,9 @@ import { useJson } from "@/components/use-json";
 import { SessionChart } from "@/components/chart";
 import { compact, money, pct, tone } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { ArrowLeft, ArrowUpRight, Star } from "@/components/icons";
+import { PRESETS, presetLabel, verdict, verdictClass as vClass } from "@/lib/verdict";
+import { Answer } from "@/components/answer";
+import { ArrowLeft, ArrowUpRight, InfoTip, Star } from "@/components/icons";
 
 type SolToken = { coinId: string; symbol: string; issuer: string; mint: string; priceUsd: number | null; volumeUsd: number | null; image?: string };
 type Detail = {
@@ -24,15 +26,6 @@ type QuoteRow = SolToken & {
 };
 type Quote = { krwAmount: number; usdAmount: number; fairUsd: number | null; best: string | null; results: QuoteRow[] };
 
-const PRESETS = [100_000, 1_000_000, 10_000_000, 50_000_000];
-
-const vClass = (v: string | null) => (v === "good" ? "text-good" : v === "warn" ? "text-warn" : v === "bad" ? "text-bad" : "text-muted");
-
-function verdict(v: number | null | undefined) {
-  if (v === null || v === undefined) return null;
-  const a = Math.abs(v);
-  return a < 1 ? "good" : a < 3 ? "warn" : "bad";
-}
 
 export default function StockPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -101,7 +94,7 @@ export default function StockPage({ params }: { params: Promise<{ id: string }> 
                 </div>
                 {PRESETS.map((p) => (
                   <button key={p} onClick={() => setKrw(p)} className={`rounded-lg border px-3 py-1.5 text-sm ${krw === p ? "border-accent text-accent" : "border-line text-muted hover:text-text"}`}>
-                    {lang === "ko" ? `${(p / 10_000).toLocaleString("en-US")}만원` : `₩${new Intl.NumberFormat("en-US", { notation: "compact" }).format(p)}`}
+                    {presetLabel(p, lang)}
                   </button>
                 ))}
                 {rate && <span className="ml-auto text-xs text-muted tabular">≈ ${(krw / rate).toLocaleString("en-US", { maximumFractionDigits: 0 })} USDC</span>}
@@ -125,9 +118,9 @@ export default function StockPage({ params }: { params: Promise<{ id: string }> 
                           {pct(best.vsFairPct)} {t("vsFair", lang)}
                         </span>
                       </div>
-                      <p className={`mt-2 text-sm ${v === "good" ? "text-good" : v === "warn" ? "text-warn" : "text-bad"}`}>
-                        {v === "good" ? t("verdictGood", lang) : v === "warn" ? t("verdictWarn", lang) : t("verdictBad", lang)}
-                      </p>
+                      {best.vsFairPct != null && (
+                        <Answer lang={lang} krw={debounced} ticker={data.asset.ticker} shares={best.shares!} vsFairPct={best.vsFairPct} issuer={best.issuer} className="mt-3 text-base sm:text-lg" />
+                      )}
                     </div>
                     <a
                       href={`https://jup.ag/swap/USDC-${best.mint}`}
@@ -153,12 +146,12 @@ export default function StockPage({ params }: { params: Promise<{ id: string }> 
                         <th>{t("issuer", lang)}</th>
                         <th className="text-right">{t("youGet", lang)}</th>
                         <th className="text-right">{t("effPrice", lang)}</th>
-                        <th className="text-right">{t("vsFair", lang)}</th>
+                        <th className="text-right"><span className="inline-flex items-center gap-1">{t("vsFair", lang)}<InfoTip below end text={t("fairHelp", lang)} /></span></th>
                         <th className="text-right">{t("volume", lang)}</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {q.results.map((r) => (
+                      {q.results.filter((r) => r.routable).map((r) => (
                         <tr key={r.mint} className={`border-t border-line ${r.mint === q.best ? "bg-accent/5" : ""}`}>
                           <td className="py-2 font-semibold"><span className="inline-flex items-center gap-1.5">{r.mint === q.best && <Star className="h-3.5 w-3.5 text-accent" />}{r.symbol}</span></td>
                           <td className="text-muted">{r.issuer}</td>
@@ -177,6 +170,25 @@ export default function StockPage({ params }: { params: Promise<{ id: string }> 
                           <td className="text-right text-muted">{compact(r.volumeUsd, ccy, rate)}</td>
                         </tr>
                       ))}
+                      {q.results.some((r) => !r.routable) && (
+                        <tr className="border-t border-line">
+                          <td colSpan={6} className="py-2 text-muted">
+                            <details>
+                              <summary className="cursor-pointer">
+                                {t("othersSummary", lang).replace("{n}", String(q.results.filter((r) => !r.routable).length))}
+                              </summary>
+                              <ul className="mt-2 space-y-1 whitespace-normal">
+                                {q.results.filter((r) => !r.routable).map((r) => (
+                                  <li key={r.mint}>
+                                    <b className="text-text">{r.symbol}</b> · {r.issuer} · {t("volume", lang)} {compact(r.volumeUsd, ccy, rate)}
+                                  </li>
+                                ))}
+                              </ul>
+                              <p className="mt-1 text-xs whitespace-normal">{t("noRouteRow", lang)}</p>
+                            </details>
+                          </td>
+                        </tr>
+                      )}
                     </tbody>
                   </table>
                   <p className="mt-2 text-xs text-muted">
