@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { t } from "@/lib/i18n";
 import { usePrefs } from "./providers";
 
@@ -7,13 +7,18 @@ import { usePrefs } from "./providers";
 export function AgentBox() {
   const { lang } = usePrefs();
   const [copied, setCopied] = useState(false);
-  const [url] = useState(() => (typeof window === "undefined" ? "/api/mcp" : `${window.location.origin}/api/mcp`));
+  const [url, setUrl] = useState("https://longtail-xstocks-krw.vercel.app/api/mcp");
+  useEffect(() => {
+    // Show the address of the deployment the person is on (preview, local, or production).
+    const h = setTimeout(() => setUrl(`${window.location.origin}/api/mcp`), 0);
+    return () => clearTimeout(h);
+  }, []);
   return (
     <section aria-labelledby="agent" className="mt-10 rounded-2xl border border-line bg-panel/60 p-5 sm:p-6">
       <h2 id="agent" className="text-lg font-bold">{t("agentTitle", lang)}</h2>
       <p className="mt-1 max-w-3xl text-sm text-muted">{t("agentBody", lang)}</p>
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-xl border border-line bg-bg px-3 py-2.5 font-mono text-sm" suppressHydrationWarning>
+        <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-xl border border-line bg-bg px-3 py-2.5 font-mono text-sm">
           {url}
         </code>
         <button
