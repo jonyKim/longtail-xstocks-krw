@@ -5,7 +5,8 @@ import { Footer, Header } from "@/components/shell";
 import { usePrefs } from "@/components/providers";
 import { useJson } from "@/components/use-json";
 import { money, pct, tone } from "@/lib/format";
-import { t } from "@/lib/i18n";
+import { t, type Key } from "@/lib/i18n";
+import { isSolAddress } from "@/lib/address";
 import { ArrowRight } from "@/components/icons";
 
 type Position = {
@@ -24,7 +25,7 @@ export default function WalletPage() {
   const { lang, ccy } = usePrefs();
   const [input, setInput] = useState("");
   const [address, setAddress] = useState<string | null>(null);
-  const [connectErr, setConnectErr] = useState<string | null>(null);
+  const [connectErr, setConnectErr] = useState<Key | null>(null);
   const { data, error, loading } = useJson<Wallet>(address ? `/api/wallet/${address}` : null, 60000);
 
   async function connect() {
@@ -33,7 +34,7 @@ export default function WalletPage() {
     const provider = w.phantom?.solana ?? w.solana;
     if (!provider?.isPhantom) {
       window.open("https://phantom.app/", "_blank");
-      setConnectErr("Phantom not found");
+      setConnectErr("noPhantom");
       return;
     }
     try {
@@ -42,8 +43,8 @@ export default function WalletPage() {
       const pk = res.publicKey.toString();
       setInput(pk);
       setAddress(pk);
-    } catch (e) {
-      setConnectErr(String((e as Error).message || e));
+    } catch {
+      setConnectErr("connectFailed");
     }
   }
 
@@ -63,7 +64,11 @@ export default function WalletPage() {
               className="flex flex-1 gap-2"
               onSubmit={(e) => {
                 e.preventDefault();
-                if (input.trim()) setAddress(input.trim());
+                const a = input.trim();
+                if (!a) return;
+                if (!isSolAddress(a)) return setConnectErr("badAddress");
+                setConnectErr(null);
+                setAddress(a);
               }}
             >
               <input
@@ -85,10 +90,10 @@ export default function WalletPage() {
           >
             {t("tryExample", lang)}<ArrowRight />
           </button>
-          {connectErr && <p className="mt-2 text-sm text-bad">{connectErr}</p>}
+          {connectErr && <p className="mt-2 text-sm text-bad">{t(connectErr, lang)}</p>}
         </section>
 
-        {address && !data && <p className="text-muted">{error ?? (loading ? t("loading", lang) : "")}</p>}
+        {address && !data && <p className="text-muted">{error ? t("error", lang) : loading ? t("loading", lang) : ""}</p>}
         {data && (
           <section className="rounded-2xl border border-line bg-panel p-5">
             <div className="flex flex-wrap items-end justify-between gap-2">

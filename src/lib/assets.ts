@@ -17,6 +17,8 @@ export const ASSETS: Asset[] = [
   { id: "invesco-qqq-etf", ticker: "QQQ", name: "Nasdaq 100 ETF", nameKo: "나스닥 100 ETF" },
 ];
 
-export const ASSET_BY_ID = Object.fromEntries(ASSETS.map((a) => [a.id, a]));
+const BY_ID = new Map(ASSETS.map((a) => [a.id, a]));
+/** Looks an asset up by id. A Map, so "__proto__" or "constructor" never match. */
+export const assetById = (id: string): Asset | undefined => BY_ID.get(id);
 
 export const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";

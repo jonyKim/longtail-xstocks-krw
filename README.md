@@ -90,7 +90,9 @@ cp .env.example .env.local   # optional: add COINGECKO_API_KEY
 npm run dev                  # http://localhost:3000
 ```
 
-Node 20 or newer. It runs **without any key** on the public CoinGecko API (slower, and the pools table is hidden). Add the free hackathon Analyst key as `COINGECKO_API_KEY`, or a free CoinGecko Demo key as `COINGECKO_DEMO_API_KEY`, for full speed and pools.
+Node 20.9 or newer. **Recommended:** add the free hackathon Analyst key as `COINGECKO_API_KEY`, or a free CoinGecko Demo key as `COINGECKO_DEMO_API_KEY`, for full speed and the pools table.
+
+It also runs **without any key** on the public CoinGecko API, but the public rate limit makes the very first load slow (it can take about a minute while the server backs off and retries), and the pools table is hidden. Later loads are served from cache.
 
 Deploy: import the repo in Vercel, add `COINGECKO_API_KEY` (or `COINGECKO_DEMO_API_KEY`) as an environment variable, deploy. No database.
 
@@ -103,7 +105,7 @@ For a won amount, we convert to USDC at the live rate and ask Jupiter for a quot
 - Gaps over 20% are treated as a different unit (for example a fractional token), not a premium.
 - Tokens with under $10K of 24h volume are shown but never recommended: they are often permissioned (KYC-gated) or hard to sell.
 
-The cheapest remaining token wins. Verdict: within 1% of fair = fair, within 3% = a bit pricey, otherwise expensive.
+The cheapest remaining token wins. Verdict: within 1% of fair = fair, up to 3% above = a bit pricey, more than that = expensive, and 1% or more below fair = cheaper than fair.
 
 ## Project layout
 
@@ -112,7 +114,11 @@ src/lib/cg.ts          CoinGecko client (server only, cached)
 src/lib/solana.ts      Solana RPC + Jupiter quotes
 src/lib/session.ts     NYSE session logic (open / weeknight / weekend, last close)
 src/lib/data.ts        assembles assets, tokens, since-close moves
+src/lib/verdict.ts     fair / a bit pricey / expensive / cheaper-than-fair verdict and the one-sentence answer
+src/lib/cache.ts       in-memory TTL cache with stale-while-revalidate
+src/lib/guard.ts       turns upstream failures into a JSON 502
 src/app/api/*          market, asset detail, quote, wallet routes
+src/app/api/mcp        read-only MCP server (3 tools)
 src/app/page.tsx       watchlist
 src/app/stock/[id]     best-fill comparison + session chart
 src/app/wallet         read-only wallet view

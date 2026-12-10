@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
-import { ASSET_BY_ID } from "@/lib/assets";
+import { assetById } from "@/lib/assets";
 import { getKrwRate, getSolPools, hasKey } from "@/lib/cg";
 import { hourlyFor, loadAssets, sinceClose, tagSessions } from "@/lib/data";
 import { marketStatus } from "@/lib/session";
+import { guarded } from "@/lib/guard";
 
-export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+async function get(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const asset = ASSET_BY_ID[id];
+  const asset = assetById(id);
   if (!asset) return NextResponse.json({ error: "Unknown asset" }, { status: 404 });
   const [[row], krw] = await Promise.all([loadAssets([asset]), getKrwRate().catch(() => null)]);
   const top = row.solTokens[0];
@@ -39,3 +40,5 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     pools,
   }, { headers: { "cache-control": krw ? "public, s-maxage=60, stale-while-revalidate=600" : "no-store" } });
 }
+
+export const GET = guarded(get);

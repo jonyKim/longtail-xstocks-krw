@@ -24,7 +24,6 @@ export default function Image() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={mark} width={84} height={84} alt="" />
           <div style={{ fontSize: 56 }}>Bamjang</div>
         </div>

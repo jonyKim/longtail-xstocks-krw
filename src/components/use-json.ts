@@ -13,8 +13,8 @@ export function useJson<T>(url: string | null, everyMs = 60000) {
       setLoading(true);
       try {
         const r = await fetch(url);
-        const j = await r.json();
-        if (!r.ok) throw new Error(j.error || r.statusText);
+        const j = await r.json().catch(() => null);
+        if (!r.ok || j === null) throw new Error(j?.error || r.statusText || "Request failed");
         if (alive) {
           setData(j);
           setError(null);

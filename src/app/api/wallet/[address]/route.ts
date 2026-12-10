@@ -2,9 +2,10 @@ import { NextResponse } from "next/server";
 import { getKrwRate } from "@/lib/cg";
 import { hourlyFor, loadAssets, pool, sinceClose } from "@/lib/data";
 import { getWalletTokens, isSolAddress } from "@/lib/solana";
+import { guarded } from "@/lib/guard";
 
 // Read-only: tokenized US stocks held by a Solana wallet, valued in won.
-export async function GET(_req: Request, { params }: { params: Promise<{ address: string }> }) {
+async function get(_req: Request, { params }: { params: Promise<{ address: string }> }) {
   const { address } = await params;
   if (!isSolAddress(address)) return NextResponse.json({ error: "Not a Solana address" }, { status: 400 });
   const [rows, holdings, krwPerUsd] = await Promise.all([loadAssets(), getWalletTokens(address), getKrwRate()]);
@@ -55,3 +56,5 @@ export async function GET(_req: Request, { params }: { params: Promise<{ address
     otherTokens: holdings.length - positions.length,
   });
 }
+
+export const GET = guarded(get);

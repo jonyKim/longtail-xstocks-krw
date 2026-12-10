@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { getKrwRate, hasKey } from "@/lib/cg";
 import { hourlyFor, loadAssets, pool, sinceClose } from "@/lib/data";
 import { marketStatus } from "@/lib/session";
+import { guarded } from "@/lib/guard";
 
-export async function GET() {
+async function get() {
   const [rows, krw] = await Promise.all([loadAssets(), getKrwRate().catch(() => null)]);
   const closes = await pool(rows, 2, async (r) => {
     const top = r.solTokens[0];
@@ -26,3 +27,5 @@ export async function GET() {
     })),
   }, { headers: { "cache-control": krw ? "public, s-maxage=30, stale-while-revalidate=300" : "no-store" } });
 }
+
+export const GET = guarded(get);

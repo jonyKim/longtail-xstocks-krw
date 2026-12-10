@@ -18,7 +18,7 @@ function findAsset(q: string) {
   return ASSETS.find((a) => a.id === s || a.ticker.toLowerCase() === s || a.name.toLowerCase() === s || a.nameKo === q.trim());
 }
 
-const json = async (res: Response) => ({ ok: res.ok, body: (await res.json()) as Record<string, unknown> });
+const json = async (res: Response) => ({ ok: res.ok, body: ((await res.json().catch(() => ({}))) ?? {}) as Record<string, unknown> });
 const text = (summary: string, data: unknown) => ({
   content: [
     { type: "text" as const, text: summary },
@@ -42,7 +42,8 @@ const handler = createMcpHandler(
         annotations: readOnly,
       },
       async () => {
-        const { body } = await json(await marketGET());
+        const { ok, body } = await json(await marketGET());
+        if (!ok) return fail(String(body.error ?? "Market data failed"));
         const rate = body.krwPerUsd as number | null;
         type A = { ticker: string; nameKo: string; fairUsd: number | null; sinceClose: { changePct: number } | null };
         const rows = (body.assets as A[]).map((a) => ({
@@ -53,7 +54,7 @@ const handler = createMcpHandler(
           sinceUsClosePct: a.sinceClose ? Number(a.sinceClose.changePct.toFixed(2)) : null,
         }));
         const m = body.market as { kind: string };
-        const summary = `Wall Street is ${m.kind === "open" ? "open" : "closed"}. USD/KRW ${rate?.toFixed(1)}. ` +
+        const summary = `Wall Street is ${m.kind === "open" ? "open" : "closed"}. USD/KRW ${rate ? rate.toFixed(1) : "n/a"}. ` +
           rows
             .map((r) => `${r.ticker} ${r.priceKrw ? "₩" + r.priceKrw.toLocaleString("en-US") : "price n/a"}` +
               (r.sinceUsClosePct != null ? ` (${r.sinceUsClosePct > 0 ? "+" : ""}${r.sinceUsClosePct}% since US close)` : ""))

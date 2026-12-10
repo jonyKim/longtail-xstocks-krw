@@ -103,7 +103,7 @@ export default function StockPage({ params }: { params: Promise<{ id: string }> 
               <div className="mt-5">
                 <div className="text-xs uppercase tracking-wider text-muted">{t("bestPlace", lang)}</div>
                 {qError && !q ? (
-                  <p className="mt-2 text-sm text-muted">{qError}</p>
+                  <p className="mt-2 text-sm text-muted">{t("error", lang)}</p>
                 ) : !q || (qLoading && q.krwAmount !== debounced) ? (
                   <p className="mt-2 text-sm text-muted">{t("loading", lang)}</p>
                 ) : best ? (
@@ -114,7 +114,7 @@ export default function StockPage({ params }: { params: Promise<{ id: string }> 
                       </div>
                       <div className="mt-1 text-sm tabular">
                         {t("youGet", lang)} <b>{best.shares?.toFixed(4)}</b> {t("shares", lang)} · {t("effPrice", lang)} <b>{fmt(best.effectivePriceUsd!)}</b> ·{" "}
-                        <span className={v === "good" ? "text-good" : v === "warn" ? "text-warn" : "text-bad"}>
+                        <span className={vClass(v)}>
                           {pct(best.vsFairPct)} {t("vsFair", lang)}
                         </span>
                       </div>

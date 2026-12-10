@@ -28,6 +28,7 @@ async function raw<T>(path: string, params: Record<string, string | number | boo
     const r = await fetch(url, {
       headers: { accept: "application/json", ...AUTH },
       cache: "no-store",
+      signal: AbortSignal.timeout(15_000),
     });
     if (r.status === 429 && attempt < 2) {
       await new Promise((res) => setTimeout(res, 2500 * (attempt + 1)));

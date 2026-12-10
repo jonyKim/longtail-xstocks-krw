@@ -2,7 +2,10 @@
 import { cached } from "./cache";
 
 const RPC = process.env.SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com";
-const JUP = process.env.JUPITER_API_URL || "https://lite-api.jup.ag";
+// lite-api.jup.ag is being phased out by Jupiter. With a (free) JUPITER_API_KEY we use api.jup.ag instead.
+const JUP_KEY = process.env.JUPITER_API_KEY || "";
+const JUP = process.env.JUPITER_API_URL || (JUP_KEY ? "https://api.jup.ag" : "https://lite-api.jup.ag");
+const TIMEOUT_MS = 15_000;
 
 export const TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
 export const TOKEN_2022_PROGRAM = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
@@ -26,6 +29,7 @@ async function rpcOnce<T>(method: string, params: unknown[]): Promise<T> {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
     cache: "no-store",
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!r.ok) throw new Error(`Solana RPC ${r.status}`);
   const j = (await r.json()) as { result?: T; error?: { message: string } };
@@ -90,11 +94,15 @@ export async function getQuote(inputMint: string, outputMint: string, rawAmount:
     swapMode: "ExactIn",
   });
   return cached(`jup:${qs}`, 15 * 1000, async () => {
-    const r = await fetch(`${JUP}/swap/v1/quote?${qs}`, { cache: "no-store" });
+    const r = await fetch(`${JUP}/swap/v1/quote?${qs}`, {
+      headers: JUP_KEY ? { "x-api-key": JUP_KEY } : undefined,
+      cache: "no-store",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
     if (r.status === 400 || r.status === 404) return null; // no route
     if (!r.ok) throw new Error(`Jupiter ${r.status}`);
     return (await r.json()) as JupQuote;
   });
 }
 
-export const isSolAddress = (s: string) => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(s);
+export { isSolAddress } from "./address";

@@ -1,21 +1,24 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { ASSET_BY_ID, USDC_MINT } from "@/lib/assets";
+import { assetById, USDC_MINT } from "@/lib/assets";
 import { getKrwRate } from "@/lib/cg";
 import { loadAssets } from "@/lib/data";
 import { getDecimals, getQuote } from "@/lib/solana";
+import { guarded } from "@/lib/guard";
 
 const MIN_ACTIVE_VOLUME_USD = 10_000;
 
 // "If I spend ₩X on this stock right now, which Solana token gives me the most, and what does it really cost?"
-export async function GET(req: NextRequest) {
+async function get(req: NextRequest) {
   const id = req.nextUrl.searchParams.get("asset") || "";
   const krwAmount = Number(req.nextUrl.searchParams.get("krw") || "1000000");
-  const asset = ASSET_BY_ID[id];
+  const asset = assetById(id);
   if (!asset) return NextResponse.json({ error: "Unknown asset" }, { status: 404 });
   if (!Number.isFinite(krwAmount) || krwAmount < 10000 || krwAmount > 5_000_000_000)
     return NextResponse.json({ error: "Amount must be between ₩10,000 and ₩5,000,000,000" }, { status: 400 });
 
   const [[row], krwPerUsd] = await Promise.all([loadAssets([asset]), getKrwRate()]);
+  // No token list means CoinGecko could not be reached (e.g. rate limited): say so instead of "no route".
+  if (!row.rwa) throw new Error(`No CoinGecko data for ${asset.id}`);
   const usd = krwAmount / krwPerUsd;
   const fair = row.rwa?.tokenized_market_data?.current_price ?? null;
   const tokens = row.solTokens.slice(0, 6);
@@ -77,3 +80,5 @@ export async function GET(req: NextRequest) {
     results,
   }, { headers: { "cache-control": "public, s-maxage=15, stale-while-revalidate=60" } });
 }
+
+export const GET = guarded(get);
