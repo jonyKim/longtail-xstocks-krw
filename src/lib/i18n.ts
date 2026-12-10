@@ -26,6 +26,8 @@ const D = {
   fairPrice: { en: "Fair price (all issuers)", ko: "적정가 (전체 발행사 평균)" },
   allTokens: { en: "Every Solana token for this stock", ko: "이 종목의 솔라나 토큰 전체" },
   issuer: { en: "Issuer", ko: "발행사" },
+  noRouteRow: { en: "No Jupiter route right now · may need issuer KYC", ko: "지금은 Jupiter 경로 없음 · 발행사 KYC가 필요할 수 있어요" },
+  pool: { en: "Pool", ko: "풀" },
   noRoute: { en: "Can't be bought with this amount", ko: "이 금액으로는 살 수 없어요" },
   openJup: { en: "Open in Jupiter", ko: "Jupiter에서 열기" },
   chartTitle: { en: "Last 7 days · shaded = Wall Street closed", ko: "최근 7일 · 음영 = 미장 마감 시간" },

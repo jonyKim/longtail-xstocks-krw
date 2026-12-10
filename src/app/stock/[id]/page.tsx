@@ -30,7 +30,7 @@ const vClass = (v: string | null) => (v === "good" ? "text-good" : v === "warn" 
 function verdict(v: number | null | undefined) {
   if (v === null || v === undefined) return null;
   const a = Math.abs(v);
-  return a < 0.5 ? "good" : a < 2 ? "warn" : "bad";
+  return a < 1 ? "good" : a < 3 ? "warn" : "bad";
 }
 
 export default function StockPage({ params }: { params: Promise<{ id: string }> }) {
@@ -73,7 +73,7 @@ export default function StockPage({ params }: { params: Promise<{ id: string }> 
                   <div className="text-muted">{lang === "ko" ? data.asset.nameKo : data.asset.name}</div>
                 </div>
               </div>
-              <div className="text-right">
+              <div className="w-full sm:w-auto sm:text-right">
                 <div className="text-3xl font-black tabular">{money(data.fairUsd, ccy, rate)}</div>
                 <div className="text-sm tabular">
                   <span className="text-muted">{t("sinceClose", lang)} </span>
@@ -144,7 +144,7 @@ export default function StockPage({ params }: { params: Promise<{ id: string }> 
               {q && (
                 <div className="mt-6 overflow-x-auto">
                   <div className="mb-2 text-xs uppercase tracking-wider text-muted">{t("allTokens", lang)}</div>
-                  <table className="w-full text-sm tabular">
+                  <table className="w-full min-w-[600px] whitespace-nowrap text-sm tabular">
                     <thead className="text-left text-xs text-muted">
                       <tr>
                         <th className="py-2">{t("colToken", lang)}</th>
@@ -170,7 +170,7 @@ export default function StockPage({ params }: { params: Promise<{ id: string }> 
                               </td>
                             </>
                           ) : (
-                            <td colSpan={3} className="text-right text-muted">{t("noRoute", lang)}</td>
+                            <td colSpan={3} className="text-right text-muted">{t("noRouteRow", lang)}</td>
                           )}
                           <td className="text-right text-muted">{compact(r.volumeUsd, ccy, rate)}</td>
                         </tr>
@@ -190,13 +190,13 @@ export default function StockPage({ params }: { params: Promise<{ id: string }> 
             </section>
 
             {data.pools && data.pools.length > 0 && (
-              <section className="mt-6 rounded-2xl border border-line bg-panel p-5">
+              <section className="mt-6 overflow-x-auto rounded-2xl border border-line bg-panel p-5">
                 <div className="mb-2 text-xs uppercase tracking-wider text-muted">
                   {t("pools", lang)} · {data.solanaTokens[0]?.symbol}
                 </div>
-                <table className="w-full text-sm tabular">
+                <table className="w-full min-w-[600px] whitespace-nowrap text-sm tabular">
                   <thead className="text-left text-xs text-muted">
-                    <tr><th className="py-2">Pool</th><th>DEX</th><th className="text-right">{t("liquidity", lang)}</th><th className="text-right">{t("volume", lang)}</th></tr>
+                    <tr><th className="py-2">{t("pool", lang)}</th><th>DEX</th><th className="text-right">{t("liquidity", lang)}</th><th className="text-right">{t("volume", lang)}</th></tr>
                   </thead>
                   <tbody>
                     {data.pools.map((p) => (

@@ -10,7 +10,7 @@ Bamjang answers three questions a Korean investor actually asks in the evening:
 2. **"If I spend ₩1,000,000 tonight, where do I get the most shares?"** Every Solana token for the same stock, compared side by side with **live Jupiter quotes**: shares you get, your real price per share, and the gap to the fair price across all issuers. A plain-language verdict (fair / a bit pricey / expensive) and one tap to open the best route in Jupiter.
 3. **"How did my portfolio do overnight?"** Connect Phantom (read-only) or paste any address to see your tokenized US stocks in won, and how much they moved since the US close.
 
-Live app: _(add your deployment URL)_ · Demo video: _(add link)_
+Live app: **https://longtail-xstocks-krw.vercel.app** · Demo video: _(add link)_
 
 | Watchlist | Best place to buy | Wallet |
 |---|---|---|
@@ -103,7 +103,7 @@ For a won amount, we convert to USDC at the live rate and ask Jupiter for a quot
 - Gaps over 20% are treated as a different unit (for example a fractional token), not a premium.
 - Tokens with under $10K of 24h volume are shown but never recommended: they are often permissioned (KYC-gated) or hard to sell.
 
-The cheapest remaining token wins. Verdict: under 0.5% = fair, under 2% = a bit pricey, otherwise expensive.
+The cheapest remaining token wins. Verdict: within 1% of fair = fair, within 3% = a bit pricey, otherwise expensive.
 
 ## Project layout
 
