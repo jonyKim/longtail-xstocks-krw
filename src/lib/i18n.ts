@@ -81,7 +81,7 @@ const D = {
   colValue: { en: "Value", ko: "평가액" },
   quoteNote: { en: "Live Jupiter quotes (USDC → token), refreshed every 30s.", ko: "Jupiter 실시간 견적 (USDC → 토큰), 30초마다 갱신." },
   keyNote: {
-    en: "Running on the public CoinGecko API. Add COINGECKO_API_KEY for pools and higher limits.",
+    en: "Running on the public CoinGecko API. Add a CoinGecko API key (Analyst or free Demo) for pools and higher limits.",
     ko: "공개 CoinGecko API로 동작 중이에요. API 키를 넣으면 풀 정보가 보이고 한도가 늘어나요.",
   },
 } as const;
