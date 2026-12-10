@@ -118,6 +118,18 @@ src/app/stock/[id]     best-fill comparison + session chart
 src/app/wallet         read-only wallet view
 ```
 
+## Tests and demo recording
+
+End-to-end tests (Playwright) walk the whole journey on desktop and phone: watchlist, language and currency toggles, best-fill compare and re-quote, Jupiter link, session chart and pools, wallet by address, a mocked Phantom connect that asserts nothing is ever signed, and API input validation.
+
+```bash
+npx playwright install chromium   # once
+npm run test:e2e                  # against http://localhost:3000 (run npm run dev first)
+npm run test:e2e:live             # against the live deployment
+E2E_VIDEO=1 npm run test:e2e:live # also records every test to test-results/
+npm run demo:record               # captioned ~1 minute walkthrough video into demo/
+```
+
 ## Built during the hackathon
 
 Everything in this repository was built from 10 Dec 2026 for Long Tail.

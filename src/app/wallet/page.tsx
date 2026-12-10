@@ -6,6 +6,7 @@ import { usePrefs } from "@/components/providers";
 import { useJson } from "@/components/use-json";
 import { money, pct, tone } from "@/lib/format";
 import { t } from "@/lib/i18n";
+import { ArrowRight } from "@/components/icons";
 
 type Position = {
   ticker: string; assetId: string; name: string; nameKo: string; symbol: string; issuer: string;
@@ -69,6 +70,7 @@ export default function WalletPage() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="e.g. 7xKX…"
+                aria-label="Solana address"
                 className="min-w-0 flex-1 rounded-xl border border-line bg-panel px-3 py-2.5 font-mono text-sm outline-none focus:border-accent"
               />
               <button className="rounded-xl border border-line px-4 py-2.5 text-sm hover:border-accent">{t("look", lang)}</button>
@@ -79,9 +81,9 @@ export default function WalletPage() {
               setInput(EXAMPLE);
               setAddress(EXAMPLE);
             }}
-            className="mt-3 text-sm text-accent hover:underline"
+            className="mt-3 inline-flex items-center gap-1.5 text-sm text-accent hover:underline"
           >
-            {t("tryExample", lang)} →
+            {t("tryExample", lang)}<ArrowRight />
           </button>
           {connectErr && <p className="mt-2 text-sm text-bad">{connectErr}</p>}
         </section>

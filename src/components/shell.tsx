@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePrefs } from "./providers";
+import { LogoMark } from "./icons";
 import { t } from "@/lib/i18n";
 import { duration, kst } from "@/lib/format";
 import { marketStatus } from "@/lib/session";
@@ -37,10 +38,9 @@ export function Header() {
   return (
     <header className="mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href="/" className="flex items-baseline gap-2">
-          <span className="text-2xl font-black tracking-tight">
-            <span className="text-accent">🌙</span> Bamjang
-          </span>
+        <Link href="/" className="flex items-center gap-2">
+          <LogoMark className="h-8 w-8" />
+          <span className="text-2xl font-black tracking-tight">Bamjang</span>
           <span className="text-sm text-muted">밤장</span>
         </Link>
         <nav className="flex flex-wrap items-center gap-1.5 text-sm sm:gap-2">
