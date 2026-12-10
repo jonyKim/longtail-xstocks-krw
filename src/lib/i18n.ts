@@ -16,7 +16,7 @@ const D = {
   tokensOnSolana: { en: "tokens on Solana", ko: "개 솔라나 토큰" },
   watchlist: { en: "Watchlist", ko: "관심 종목" },
   wallet: { en: "My wallet", ko: "내 지갑" },
-  back: { en: "← All stocks", ko: "← 전체 종목" },
+  back: { en: "All stocks", ko: "전체 종목" },
   spend: { en: "If I spend", ko: "투자 금액" },
   bestPlace: { en: "Best place to buy right now", ko: "지금 가장 싸게 사는 곳" },
   youGet: { en: "You get", ko: "받는 수량" },

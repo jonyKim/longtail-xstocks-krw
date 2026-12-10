@@ -19,9 +19,17 @@ export function Providers({ children }: { children: React.ReactNode }) {
     }, 0);
     return () => clearTimeout(h);
   }, []);
-  useEffect(() => localStorage.setItem("lang", lang), [lang]);
-  useEffect(() => localStorage.setItem("ccy", ccy), [ccy]);
-  return <Ctx.Provider value={{ lang, setLang, ccy, setCcy }}>{children}</Ctx.Provider>;
+  // Save only when the person changes a setting. (Saving in an effect on mount overwrote
+  // the stored choice with the default before it could be restored.)
+  const chooseLang = (l: Lang) => {
+    setLang(l);
+    localStorage.setItem("lang", l);
+  };
+  const chooseCcy = (c: "KRW" | "USD") => {
+    setCcy(c);
+    localStorage.setItem("ccy", c);
+  };
+  return <Ctx.Provider value={{ lang, setLang: chooseLang, ccy, setCcy: chooseCcy }}>{children}</Ctx.Provider>;
 }
 
 export const usePrefs = () => useContext(Ctx);

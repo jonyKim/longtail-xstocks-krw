@@ -7,6 +7,7 @@ import { useJson } from "@/components/use-json";
 import { SessionChart } from "@/components/chart";
 import { compact, money, pct, tone } from "@/lib/format";
 import { t } from "@/lib/i18n";
+import { ArrowLeft, ArrowUpRight, Star } from "@/components/icons";
 
 type SolToken = { coinId: string; symbol: string; issuer: string; mint: string; priceUsd: number | null; volumeUsd: number | null; image?: string };
 type Detail = {
@@ -53,7 +54,7 @@ export default function StockPage({ params }: { params: Promise<{ id: string }> 
     <>
       <Header />
       <main className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-        <Link href="/" className="mt-6 inline-block text-sm text-muted hover:text-text">{t("back", lang)}</Link>
+        <Link href="/" className="mt-6 inline-flex items-center gap-1.5 text-sm text-muted hover:text-text"><ArrowLeft />{t("back", lang)}</Link>
         {!data ? (
           <div className="py-6" aria-busy>
             <p className="mb-4 text-sm text-muted">{t("loadingSlow", lang)}</p>
@@ -87,10 +88,11 @@ export default function StockPage({ params }: { params: Promise<{ id: string }> 
             {/* Spend box */}
             <section className="rounded-2xl border border-line bg-panel p-5">
               <div className="flex flex-wrap items-center gap-3">
-                <label className="text-sm text-muted">{t("spend", lang)}</label>
+                <label htmlFor="spend" className="text-sm text-muted">{t("spend", lang)}</label>
                 <div className="flex items-center rounded-xl border border-line bg-bg px-3 py-2">
                   <span className="mr-1 text-muted">₩</span>
                   <input
+                    id="spend"
                     inputMode="numeric"
                     value={krw.toLocaleString("en-US")}
                     onChange={(e) => setKrw(Number(e.target.value.replace(/[^0-9]/g, "")) || 0)}
@@ -133,7 +135,7 @@ export default function StockPage({ params }: { params: Promise<{ id: string }> 
                       rel="noreferrer"
                       className="rounded-xl bg-accent px-5 py-3 text-center font-bold text-black hover:brightness-110"
                     >
-                      {t("openJup", lang)} ↗
+                      <span className="inline-flex items-center gap-1.5">{t("openJup", lang)}<ArrowUpRight /></span>
                     </a>
                   </div>
                 ) : (
@@ -158,7 +160,7 @@ export default function StockPage({ params }: { params: Promise<{ id: string }> 
                     <tbody>
                       {q.results.map((r) => (
                         <tr key={r.mint} className={`border-t border-line ${r.mint === q.best ? "bg-accent/5" : ""}`}>
-                          <td className="py-2 font-semibold">{r.mint === q.best ? "★ " : ""}{r.symbol}</td>
+                          <td className="py-2 font-semibold"><span className="inline-flex items-center gap-1.5">{r.mint === q.best && <Star className="h-3.5 w-3.5 text-accent" />}{r.symbol}</span></td>
                           <td className="text-muted">{r.issuer}</td>
                           {r.routable ? (
                             <>
