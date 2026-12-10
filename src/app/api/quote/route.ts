@@ -43,7 +43,9 @@ export async function GET(req: NextRequest) {
       const comparable = vsFairPct !== null && Math.abs(vsFairPct) < 20;
       // Tokens with almost no trading are often permissioned (KYC-gated) or hard to sell later,
       // so we show them but never recommend them as the best place to buy.
-      const active = (t.volumeUsd ?? 0) >= MIN_ACTIVE_VOLUME_USD;
+      // If volume data is missing (e.g. rate-limited), fall back to the quote itself: a low price impact means a real market.
+      const impact = Number(q.priceImpactPct ?? 1) * 100;
+      const active = t.volumeUsd == null ? impact < 1 : t.volumeUsd >= MIN_ACTIVE_VOLUME_USD;
       return {
         ...t,
         routable: true,
