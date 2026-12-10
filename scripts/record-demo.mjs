@@ -23,7 +23,7 @@ const C = KO
       big: "5,000만 원으로 늘리면 유동성에 따라 판정이 달라져요.",
       chart: "음영은 정규장 밖의 시간이에요. 유동성이 얇은 야간과 주말, 한국 투자자가 깨어 있는 바로 그 시간이죠.",
       wallet: "내 지갑: Phantom을 읽기 전용으로 연결해요. 서명은 절대 요청하지 않아요.",
-      outro: "준비되면 Jupiter에서 직접 스왑. 자산은 늘 내 지갑에. 밤장: 미장이 닫혀도, 원화로.",
+      outro: "준비되면 Jupiter에서 직접 스왑. 자산은 늘 내 지갑에. 밤장: 정규장이 끝나도, 원화로.",
     }
   : {
       intro: "Bamjang (밤장) is Korean for “night market”: is the price fair overnight and on weekends? Answered in won.",

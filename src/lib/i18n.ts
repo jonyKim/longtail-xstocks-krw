@@ -6,7 +6,7 @@ const D = {
     en: "Bamjang (밤장) is Korean for “night market”: check the fair price of US stocks overnight and on weekends, in won.",
     ko: "밤장: 정규장이 끝난 밤과 주말에도, 미국주식 적정가를 원화로 확인하세요.",
   },
-  tagline: { en: "US stocks after the bell, in won.", ko: "미장이 닫혀도, 원화로 보는 내 미국주식." },
+  tagline: { en: "US stocks after the bell, in won.", ko: "정규장이 끝나도, 원화로 보는 내 미국주식." },
   sub: {
     en: "After the regular session, US stocks keep trading: overnight on thin liquidity, and as tokens on Solana 24/7, weekends included. Bamjang shows them in KRW, how far they moved since the regular close, and where your won buys the most at a fair price.",
     ko: "정규장이 끝나도 미국주식은 거래돼요. 밤에는 유동성이 얇은 야간 세션으로, 솔라나에서는 토큰으로 주말까지 24시간. 밤장은 원화 가격, 정규장 마감 이후 움직임, 그리고 같은 돈으로 어디서 적정가에 가장 많이 살 수 있는지 보여드려요.",
