@@ -37,5 +37,5 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     chart: { coinId: top?.coinId ?? null, points: tagSessions(prices) },
     sinceClose: sinceClose(prices),
     pools,
-  });
+  }, { headers: { "cache-control": krw ? "public, s-maxage=60, stale-while-revalidate=600" : "no-store" } });
 }

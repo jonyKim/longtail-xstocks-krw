@@ -55,7 +55,11 @@ export default function StockPage({ params }: { params: Promise<{ id: string }> 
       <main className="mx-auto w-full max-w-6xl px-4 sm:px-6">
         <Link href="/" className="mt-6 inline-block text-sm text-muted hover:text-text">{t("back", lang)}</Link>
         {!data ? (
-          <p className="py-10 text-muted">{t("loading", lang)}</p>
+          <div className="py-6" aria-busy>
+            <p className="mb-4 text-sm text-muted">{t("loadingSlow", lang)}</p>
+            <div className="h-12 w-48 animate-pulse rounded-xl bg-panel" />
+            <div className="mt-6 h-56 animate-pulse rounded-2xl border border-line bg-panel" />
+          </div>
         ) : (
           <>
             <section className="flex flex-wrap items-end justify-between gap-4 py-6">

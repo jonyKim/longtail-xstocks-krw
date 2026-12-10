@@ -27,7 +27,31 @@ export default function Home() {
             <p className="mt-3 text-xs text-muted tabular">USD/KRW {data.krwPerUsd.toFixed(1)}</p>
           )}
         </section>
-        {!data && <p className="text-muted">{error ? t("error", lang) : t("loading", lang)}</p>}
+        <section className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {(["1", "2", "3"] as const).map((n) => (
+            <div key={n} className="rounded-2xl border border-line bg-panel/60 p-4">
+              <div className="flex items-center gap-2 font-bold">
+                <span className="grid h-6 w-6 place-items-center rounded-full bg-accent text-xs text-black">{n}</span>
+                {t(`how${n}t` as "how1t", lang)}
+              </div>
+              <p className="mt-2 text-sm text-muted">{t(`how${n}` as "how1", lang)}</p>
+            </div>
+          ))}
+          <details className="rounded-2xl border border-line bg-panel/60 p-4 text-sm sm:col-span-3">
+            <summary className="cursor-pointer font-semibold">{t("whatIs", lang)}</summary>
+            <p className="mt-2 max-w-3xl text-muted">{t("whatIsBody", lang)}</p>
+          </details>
+        </section>
+        {!data && (
+          <>
+            <p className="mb-3 text-sm text-muted">{error ? t("error", lang) : t("loadingSlow", lang)}</p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-hidden>
+              {Array.from({ length: 6 }, (_, i) => (
+                <div key={i} className="h-[150px] animate-pulse rounded-2xl border border-line bg-panel" />
+              ))}
+            </div>
+          </>
+        )}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {data?.assets.map((a) => (
             <Link

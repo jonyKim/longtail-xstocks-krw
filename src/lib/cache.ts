@@ -8,6 +8,11 @@ export async function cached<T>(key: string, ttlMs: number, load: () => Promise<
   const hit = store.get(key);
   if (hit && Date.now() - hit.at < ttlMs) return hit.value as T;
   const running = inflight.get(key);
+  // Stale-while-revalidate: answer at once with the last value and refresh in the background.
+  if (hit && Date.now() - hit.at < ttlMs * 10) {
+    if (!running) refresh(key, load);
+    return hit.value as T;
+  }
   if (running) return running as Promise<T>;
   const p = load()
     .then((value) => {
@@ -22,4 +27,15 @@ export async function cached<T>(key: string, ttlMs: number, load: () => Promise<
     .finally(() => inflight.delete(key));
   inflight.set(key, p);
   return p;
+}
+
+function refresh<T>(key: string, load: () => Promise<T>) {
+  const p = load()
+    .then((value) => {
+      store.set(key, { at: Date.now(), value });
+      return value;
+    })
+    .catch(() => store.get(key)?.value)
+    .finally(() => inflight.delete(key));
+  inflight.set(key, p);
 }

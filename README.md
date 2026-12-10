@@ -37,6 +37,49 @@ Attribution ("Data by CoinGecko API") is shown on every screen.
 - **Wallet:** Phantom connect (read-only, nothing is signed) or any pasted address. Balances come from Solana RPC `getTokenAccountsByOwner` for both the SPL Token and Token-2022 programs (xStocks are Token-2022).
 - **Action:** the best route opens in Jupiter to swap, so the user stays in self-custody.
 
+## Architecture
+
+The browser only talks to our own Next.js API routes. The server calls CoinGecko, Jupiter and Solana RPC, caches the answers (in memory with stale-while-revalidate, plus CDN cache headers on Vercel), and converts everything to won. The API key stays on the server; the app never holds funds or asks for a signature.
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    W["Watchlist /"]
+    S["Stock /stock/id"]
+    P["My wallet /wallet"]
+    PH["Phantom, read-only"]
+  end
+  subgraph Server["Next.js API routes (Vercel)"]
+    AM["/api/market"]
+    AA["/api/asset/id"]
+    AQ["/api/quote"]
+    AW["/api/wallet/address"]
+  end
+  subgraph Lib["Server libraries"]
+    CG["cg.ts: CoinGecko client, key, TTL cache"]
+    SE["session.ts: NYSE hours and holidays"]
+    SO["solana.ts: RPC + Jupiter quotes"]
+  end
+  CGAPI[("CoinGecko API: rwas, coins/markets, simple/price, market_chart, onchain pools")]
+  JUP[("Jupiter quote API")]
+  RPC[("Solana RPC")]
+  JUPUI["jup.ag swap, user signs"]
+
+  W -- every 60s --> AM
+  S --> AA
+  S -- won amount --> AQ
+  P --> AW
+  PH -- public address --> P
+  AM --> CG & SE
+  AA --> CG & SE
+  AQ --> CG & SO
+  AW --> SO & CG
+  CG --> CGAPI
+  SO -- USDC to token quote --> JUP
+  SO -- balances, decimals --> RPC
+  S -. Open in Jupiter .-> JUPUI
+```
+
 ## Run it locally
 
 ```bash
