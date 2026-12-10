@@ -73,5 +73,5 @@ export async function GET(req: NextRequest) {
     fairUsd: fair,
     best: best ? best.mint : null,
     results,
-  });
+  }, { headers: { "cache-control": "public, s-maxage=15, stale-while-revalidate=60" } });
 }

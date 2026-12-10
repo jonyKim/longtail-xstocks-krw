@@ -24,5 +24,5 @@ export async function GET() {
       topToken: r.solTokens[0] ?? null,
       sinceClose: closes[i],
     })),
-  });
+  }, { headers: { "cache-control": krw ? "public, s-maxage=30, stale-while-revalidate=300" : "no-store" } });
 }

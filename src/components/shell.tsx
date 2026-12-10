@@ -22,10 +22,10 @@ export function MarketBadge() {
   const open = s.kind === "open";
   const label = open ? t("marketOpen", lang) : s.kind === "weekend" ? t("marketWeekend", lang) : t("marketNight", lang);
   return (
-    <div className="flex items-center gap-2 rounded-full border border-line bg-panel px-3 py-1.5 text-sm">
+    <div className="inline-flex flex-wrap items-center gap-x-2 rounded-2xl border border-line bg-panel px-3 py-1.5 text-sm">
       <span className={`h-2 w-2 rounded-full ${open ? "bg-good" : "bg-accent"} animate-pulse`} />
-      <span className="font-medium">{label}</span>
-      <span className="text-muted">
+      <span className="whitespace-nowrap font-medium">{label}</span>
+      <span className="whitespace-nowrap text-muted">
         · {open ? t("closesIn", lang) : t("opensIn", lang)} {duration(s.nextChangeAt - now, lang)} ({kst(s.nextChangeAt, lang)} KST)
       </span>
     </div>
@@ -43,9 +43,9 @@ export function Header() {
           </span>
           <span className="text-sm text-muted">밤장</span>
         </Link>
-        <nav className="flex items-center gap-2 text-sm">
-          <Link href="/" className="rounded-lg px-3 py-1.5 hover:bg-panel">{t("watchlist", lang)}</Link>
-          <Link href="/wallet" className="rounded-lg px-3 py-1.5 hover:bg-panel">{t("wallet", lang)}</Link>
+        <nav className="flex flex-wrap items-center gap-1.5 text-sm sm:gap-2">
+          <Link href="/" className="whitespace-nowrap rounded-lg px-2 py-1.5 hover:bg-panel sm:px-3">{t("watchlist", lang)}</Link>
+          <Link href="/wallet" className="whitespace-nowrap rounded-lg px-2 py-1.5 hover:bg-panel sm:px-3">{t("wallet", lang)}</Link>
           <Toggle value={ccy} options={["KRW", "USD"]} onChange={(v) => setCcy(v as "KRW" | "USD")} />
           <Toggle value={lang} options={["en", "ko"]} labels={{ en: "EN", ko: "한" }} onChange={(v) => setLang(v as "en" | "ko")} />
         </nav>

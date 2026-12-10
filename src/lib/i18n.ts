@@ -42,6 +42,30 @@ const D = {
     en: "Information only. Not investment advice, not a broker. Tokenized stocks may not be available where you live; check your local rules.",
     ko: "정보 제공용이며 투자 권유나 중개가 아닙니다. 거주 국가에 따라 토큰화 주식 거래가 제한될 수 있어요.",
   },
+  loadingSlow: {
+    en: "Fetching live prices from CoinGecko and Solana… the first load can take up to 30 seconds.",
+    ko: "CoinGecko와 솔라나에서 실시간 시세를 가져오는 중이에요… 첫 로딩은 최대 30초 걸릴 수 있어요.",
+  },
+  how1t: { en: "Watch in won", ko: "원화로 보기" },
+  how1: {
+    en: "13 US stocks and ETFs priced in KRW, with how far each moved since Wall Street closed.",
+    ko: "미국주식·ETF 13종을 원화로, 미장 마감 이후 얼마나 움직였는지와 함께 보여줘요.",
+  },
+  how2t: { en: "Compare where to buy", ko: "어디서 살지 비교" },
+  how2: {
+    en: "Type a won amount. We get a live Jupiter quote for every Solana token of that stock and point to the one that gives you the most shares.",
+    ko: "원화 금액만 넣으면 그 종목의 모든 솔라나 토큰에 Jupiter 실시간 견적을 받아, 가장 많이 받는 곳을 알려드려요.",
+  },
+  how3t: { en: "Check your wallet", ko: "내 지갑 확인" },
+  how3: {
+    en: "Paste a Solana address or connect Phantom read-only. No signing, and no funds ever move.",
+    ko: "솔라나 주소를 붙여넣거나 Phantom을 읽기 전용으로 연결하세요. 서명도, 자금 이동도 없어요.",
+  },
+  whatIs: { en: "What is a tokenized stock?", ko: "토큰화 주식이 뭔가요?" },
+  whatIsBody: {
+    en: "A token on Solana that tracks the price of one share of a real US stock. Issuers such as Backed (xStocks) hold the underlying shares. Tokens trade 24/7, so their price at night is a live signal of where the stock may open next.",
+    ko: "실제 미국 주식 1주의 가격을 따라가는 솔라나 위의 토큰이에요. Backed(xStocks) 같은 발행사가 실제 주식을 보관해요. 토큰은 24시간 거래되기 때문에, 미국장이 닫힌 밤의 가격은 다음 개장 방향을 미리 보여주는 신호가 돼요.",
+  },
   loading: { en: "Loading live data…", ko: "실시간 데이터 불러오는 중…" },
   error: { en: "Couldn't load data. Retrying soon.", ko: "데이터를 불러오지 못했어요. 잠시 후 다시 시도해요." },
   verdictGood: { en: "Fair fill. You pay about the same as the market.", ko: "적정한 가격이에요. 시장가와 거의 같아요." },
