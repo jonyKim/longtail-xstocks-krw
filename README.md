@@ -118,6 +118,18 @@ src/app/stock/[id]     best-fill comparison + session chart
 src/app/wallet         read-only wallet view
 ```
 
+## Use it from an AI assistant (MCP)
+
+Bamjang is also a remote MCP server at **`https://longtail-xstocks-krw.vercel.app/api/mcp`** (Streamable HTTP). Add it to Claude (custom connector), ChatGPT, Cursor or any MCP client, then ask "Where should ₩1,000,000 of NVIDIA go tonight?".
+
+| Tool | What it returns |
+|---|---|
+| `get_watchlist_krw` | 13 tokenized US stocks/ETFs in won, move since the US close, market status |
+| `compare_best_fill(stock, krw_amount, lang)` | Live Jupiter quote per Solana token, shares, price per share in won, gap to CoinGecko fair price, verdict, best token and a Jupiter link |
+| `get_wallet_overnight(address)` | A wallet's xStock positions valued in won, with the overnight change |
+
+All tools are read-only (`readOnlyHint`). They never build or sign transactions: the assistant hands the person a Jupiter link and the person signs in their own wallet. That keeps Bamjang information-only and non-custodial, for people and for agents.
+
 ## Tests and demo recording
 
 End-to-end tests (Playwright) walk the whole journey on desktop and phone: watchlist, language and currency toggles, best-fill compare and re-quote, Jupiter link, session chart and pools, wallet by address, a mocked Phantom connect that asserts nothing is ever signed, and API input validation.

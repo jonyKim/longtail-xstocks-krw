@@ -146,6 +146,42 @@ test.describe("My wallet", () => {
   });
 });
 
+test.describe("MCP server (AI assistants)", () => {
+  const headers = { "content-type": "application/json", accept: "application/json, text/event-stream", "mcp-protocol-version": "2025-06-18" };
+  const rpc = async (request: import("@playwright/test").APIRequestContext, method: string, params: object = {}) => {
+    const res = await request.post("/api/mcp", { headers, data: { jsonrpc: "2.0", id: 1, method, params } });
+    expect(res.ok()).toBeTruthy();
+    const body = await res.text();
+    const line = body.split("\n").find((l) => l.startsWith("data: ")) ?? body;
+    return JSON.parse(line.replace(/^data: /, ""));
+  };
+
+  test("lists three read-only tools", async ({ request }) => {
+    const r = await rpc(request, "tools/list");
+    const tools = r.result.tools as { name: string; annotations?: { readOnlyHint?: boolean } }[];
+    expect(tools.map((t) => t.name).sort()).toEqual(["compare_best_fill", "get_wallet_overnight", "get_watchlist_krw"]);
+    for (const t of tools) expect(t.annotations?.readOnlyHint).toBe(true);
+  });
+
+  test("compare_best_fill answers in Korean with a Jupiter link", async ({ request }) => {
+    const r = await rpc(request, "tools/call", { name: "compare_best_fill", arguments: { stock: "엔비디아", krw_amount: 1_000_000, lang: "ko" } });
+    const summary = r.result.content[0].text as string;
+    const data = JSON.parse(r.result.content[1].text);
+    expect(data.tokens.length).toBeGreaterThanOrEqual(2);
+    if (data.jupiterUrl) {
+      expect(summary).toMatch(/NVDA [\d.]+주를 살 수 있어요/);
+      expect(data.jupiterUrl).toMatch(/^https:\/\/jup\.ag\/swap\/USDC-/);
+    }
+  });
+
+  test("get_wallet_overnight values the example wallet in won", async ({ request }) => {
+    const r = await rpc(request, "tools/call", { name: "get_wallet_overnight", arguments: { address: EXAMPLE } });
+    const data = JSON.parse(r.result.content[1].text);
+    expect(data.positions.length).toBeGreaterThan(0);
+    expect(data.totalKrw).toBeGreaterThan(0);
+  });
+});
+
 test.describe("API", () => {
   test("quote endpoint validates input", async ({ request }) => {
     expect((await request.get("/api/quote?asset=nvidia&krw=10")).status()).toBe(400);

@@ -7,6 +7,7 @@ import { money, pct, tone } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { QuickAnswer } from "@/components/quick-answer";
 import { InfoTip } from "@/components/icons";
+import { AgentBox } from "@/components/agent-box";
 
 type Row = {
   id: string; ticker: string; name: string; nameKo: string; image: string | null;
@@ -95,6 +96,7 @@ export default function Home() {
             </Link>
           ))}
         </div>
+        <AgentBox />
       </main>
       <Footer keyed={data?.keyed} />
     </>

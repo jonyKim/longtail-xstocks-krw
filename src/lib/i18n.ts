@@ -53,6 +53,17 @@ const D = {
     en: "Information only. Not investment advice, not a broker. Tokenized stocks may not be available where you live; check your local rules.",
     ko: "정보 제공용이며 투자 권유나 중개가 아닙니다. 거주 국가에 따라 토큰화 주식 거래가 제한될 수 있어요.",
   },
+  agentTitle: { en: "Ask from your AI assistant", ko: "내 AI 비서에게서도 물어보세요" },
+  agentBody: {
+    en: "Bamjang is also an MCP server. Add it to Claude, ChatGPT or Cursor and ask \"Where should ₩1,000,000 of NVIDIA go tonight?\". The assistant gets the same live answer and a Jupiter link. It can read, never sign: you approve every swap in your own wallet.",
+    ko: "밤장은 MCP 서버이기도 해요. Claude, ChatGPT, Cursor에 추가하고 \"오늘 밤 엔비디아 100만 원 어디서 사?\"라고 물어보세요. AI 비서가 같은 실시간 답과 Jupiter 링크를 받아요. 읽기만 하고 서명은 못 해요. 모든 스왑은 내 지갑에서 내가 승인해요.",
+  },
+  agentHow: {
+    en: "Tools: get_watchlist_krw, compare_best_fill, get_wallet_overnight. In Claude, add it as a custom connector with this URL.",
+    ko: "도구: get_watchlist_krw, compare_best_fill, get_wallet_overnight. Claude에서는 이 주소로 사용자 지정 커넥터를 추가하면 돼요.",
+  },
+  copy: { en: "Copy", ko: "복사" },
+  copied: { en: "Copied", ko: "복사됨" },
   askTitle: { en: "Ask Bamjang: where should my won go tonight?", ko: "밤장에게 물어보세요: 오늘 밤 이 돈이면 어디서 살까?" },
   askStock: { en: "Stock", ko: "종목" },
   askAmount: { en: "Amount", ko: "금액" },
