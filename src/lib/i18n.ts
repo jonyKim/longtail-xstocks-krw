@@ -49,8 +49,8 @@ const D = {
   noRoute: { en: "Can't be bought with this amount", ko: "이 금액으로는 살 수 없어요" },
   openJup: { en: "Open in Jupiter", ko: "Jupiter에서 열기" },
   chartTitle: { en: "Last {n} days · shaded = outside regular hours", ko: "최근 {n}일 · 음영 = 정규장 외 시간" },
-  chartOpen: { en: "US open", ko: "미국장 열림" },
-  chartClosed: { en: "US closed", ko: "미국장 마감" },
+  chartOpen: { en: "regular hours", ko: "정규장" },
+  chartClosed: { en: "outside regular hours", ko: "정규장 외" },
   chartWeekend: { en: "weekend", ko: "주말" },
   chartAlt: { en: "{n}-day price chart. Latest price {price}.", ko: "최근 {n}일 가격 차트. 현재가 {price}." },
   credits: { en: "Quotes by Jupiter · Wallet reads by Solana RPC", ko: "견적: Jupiter · 지갑 조회: Solana RPC" },
@@ -89,8 +89,8 @@ const D = {
   details: { en: "Compare every token", ko: "토큰별 비교 보기" },
   quoting: { en: "Getting live Jupiter quotes…", ko: "Jupiter 실시간 견적 받는 중…" },
   loadingSlow: {
-    en: "Fetching live prices from CoinGecko and Solana… the first load can take up to 30 seconds.",
-    ko: "CoinGecko와 솔라나에서 실시간 시세를 가져오는 중이에요… 첫 로딩은 최대 30초 걸릴 수 있어요.",
+    en: "Fetching live prices from CoinGecko and Solana… the first load can take up to a minute.",
+    ko: "CoinGecko와 솔라나에서 실시간 시세를 가져오는 중이에요… 첫 로딩은 최대 1분 걸릴 수 있어요.",
   },
   how1t: { en: "Watch in won", ko: "원화로 보기" },
   how1: {
@@ -110,7 +110,7 @@ const D = {
   whatIs: { en: "What is a tokenized stock?", ko: "토큰화 주식이 뭔가요?" },
   whatIsBody: {
     en: "A token on Solana that tracks the price of one share of a real US stock. Issuers such as Backed (xStocks) hold the underlying shares. Tokens trade 24/7, so their price at night is a live signal of where the stock may open next.",
-    ko: "실제 미국 주식 1주의 가격을 따라가는 솔라나 위의 토큰이에요. Backed(xStocks) 같은 발행사가 실제 주식을 보관해요. 토큰은 24시간 거래되기 때문에, 미국장이 닫힌 밤의 가격은 다음 개장 방향을 미리 보여주는 신호가 돼요.",
+    ko: "실제 미국 주식 1주의 가격을 따라가는 솔라나 위의 토큰이에요. Backed(xStocks) 같은 발행사가 실제 주식을 보관해요. 토큰은 24시간 거래되기 때문에, 정규장이 끝난 밤과 주말의 가격은 다음 정규장 방향을 미리 보여주는 신호가 돼요.",
   },
   loading: { en: "Loading live data…", ko: "실시간 데이터 불러오는 중…" },
   error: { en: "Couldn't load data. Retrying soon.", ko: "데이터를 불러오지 못했어요. 잠시 후 다시 시도해요." },

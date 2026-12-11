@@ -27,7 +27,7 @@ CoinGecko is the source of every price, every token list and every chart in the 
 | Which tokens exist for each stock | `/rwas/{id}?tokens=true&tokenized_market_data=true` | All issuers of the same stock, each token's Solana mint (`platforms.solana`), and the aggregated "fair" price across issuers |
 | Token prices and volume | `/coins/markets?ids=…` | Price, 24h change and 24h volume of every Solana token, in one call |
 | Won conversion | `/simple/price?ids=usd-coin&vs_currencies=usd,krw` | Live USD/KRW rate |
-| Move since the US close, 7-day chart | `/coins/{id}/market_chart?days=7` | Hourly prices, tagged by NYSE session (open, weeknight, weekend) to find the last close price |
+| Move since the US close, 7-day chart | `/coins/{id}/market_chart?days=7` | Hourly prices, tagged by US session (regular hours, overnight, weekend) to find the last regular close |
 | Where it trades on Solana | `/onchain/networks/solana/tokens/{mint}/pools` | Top pools, liquidity and volume (with an API key) |
 
 Attribution ("Data by CoinGecko API") is shown on every screen.
@@ -102,7 +102,9 @@ npm run dev                  # http://localhost:3000
 
 Node 20.9 or newer. **Recommended:** add the free hackathon Analyst key as `COINGECKO_API_KEY`, or a free CoinGecko Demo key as `COINGECKO_DEMO_API_KEY`, for full speed and the pools table.
 
-It also runs **without any key** on the public CoinGecko API. The public rate limit makes the very first load slow (prices appear after roughly 20 to 30 seconds, and the "since US close" numbers fill in over the next minute), and the pools table is hidden. Later loads are served from cache.
+A Demo key takes a minute to create and is the quickest way to see the app as it runs live.
+
+It also runs **without any key** on the public CoinGecko API. The public rate limit makes the very first load slow (prices appear after roughly 30 to 60 seconds, and the "since US close" numbers fill in over the next few minutes), and the pools table is hidden. Later loads are served from cache.
 
 Deploy: import the repo in Vercel, add `COINGECKO_API_KEY` (or `COINGECKO_DEMO_API_KEY`) as an environment variable, deploy. No database. If you host it on your own domain, set `NEXT_PUBLIC_SITE_URL` so link previews and MCP answers point to it.
 
@@ -127,7 +129,7 @@ src/lib/sources.ts           picks the provider behind each port
 src/lib/adapters/            coingecko.ts, jupiter.ts, solana-rpc.ts (server only)
 src/lib/services/            use cases: market, asset-detail, best-fill, wallet, catalog
 src/lib/domain/              pure rules: best-fill ranking, since-close move
-src/lib/session.ts           NYSE session logic (open / weeknight / weekend, last close)
+src/lib/session.ts           US session logic (regular / extended / daily break / closed, last regular close)
 src/lib/verdict.ts           fair / a bit pricey / expensive / cheaper-than-fair and the one-sentence answer
 src/lib/cache.ts             bounded in-memory TTL cache with stale-while-revalidate
 src/lib/guard.ts             maps errors to JSON responses (400, 404, 502)
@@ -169,7 +171,7 @@ npx playwright install chromium   # once
 npm run test:e2e                  # against http://localhost:3000 (run npm run dev first)
 npm run test:e2e:live             # against the live deployment
 E2E_VIDEO=1 npm run test:e2e:live # also records every test to test-results/
-npm run demo:record               # captioned ~1 minute walkthrough video into demo/
+npm run demo:record               # captioned walkthrough video (about 1.5 minutes) into demo/
 ```
 
 ## Built during the hackathon

@@ -1,4 +1,4 @@
-// Records a ~2.5 minute walkthrough of the live app as a video, following docs/demo-script.md.
+// Records a walkthrough of about 1.5 minutes of the live app as a video, following docs/demo-script.md.
 // Captions are drawn on screen so the footage reads without a voiceover; add narration in your editor.
 //
 //   npx playwright install chromium      (once, if you have no Playwright browser yet)
@@ -20,7 +20,7 @@ const C = KO
       ask: "종목과 금액만 고르면 한 문장으로 답해요: 몇 주를 사는지, 적정가 대비 비싼지, 어디서 사야 하는지.",
       cards: "모든 카드는 CoinGecko 실시간 시세를 원화로 바꾼 값이에요. '미장 마감 후'는 미국 종가 이후 움직임이에요.",
       stock: "엔비디아에 100만 원을 넣는다면? 솔라나의 엔비디아 토큰마다 Jupiter 실견적을 받아 비교해요.",
-      big: "5,000만 원으로 늘리면 유동성에 따라 판정이 달라져요.",
+      big: "팔란티어에 5,000만 원이라면? 큰 주문은 가격을 움직여요. 판정은 실시간 유동성으로 다시 계산돼요.",
       chart: "음영은 정규장 밖의 시간이에요. 유동성이 얇은 야간과 주말, 한국 투자자가 깨어 있는 바로 그 시간이죠.",
       wallet: "내 지갑: Phantom을 읽기 전용으로 연결해요. 서명은 절대 요청하지 않아요.",
       outro: "준비되면 Jupiter에서 직접 스왑. 자산은 늘 내 지갑에. 밤장: 정규장이 끝나도, 원화로.",
@@ -28,9 +28,9 @@ const C = KO
   : {
       intro: "Bamjang (밤장) is Korean for “night market”: is the price fair overnight and on weekends? Answered in won.",
       ask: "Pick a stock and an amount. One sentence answers: how many shares, is it a fair price, and where to buy.",
-      cards: "Every card is live CoinGecko data converted to KRW. 'Since US close' is the move after Wall Street shut.",
+      cards: "Every card is live CoinGecko data converted to KRW. 'Since US close' is the move after the regular session ended.",
       stock: "₩1,000,000 into NVIDIA tonight? We get a live Jupiter quote for every Solana NVIDIA token and compare.",
-      big: "Raise it to ₩50,000,000 and the verdict reacts to real liquidity.",
+      big: "₩50,000,000 of Palantir instead? A big order moves the price, and the verdict is recalculated from live liquidity.",
       chart: "Shaded hours are outside the regular session: thin overnight trading and weekends, exactly when Korean investors are awake.",
       wallet: "My wallet: connect Phantom read-only. Bamjang never asks you to sign anything.",
       outro: "Ready? Open the best route in Jupiter and stay in self-custody. Bamjang: US stocks after the bell, in won.",
@@ -92,9 +92,11 @@ await page.getByRole("link", { name: /Jupiter/ }).waitFor();
 await caption(C.stock, 9000);
 await scrollTo("table");
 await pause(4000);
+// A thinner market shows how the verdict reacts to order size.
+await page.goto(`${BASE}/stock/palantir-technologies`);
+await page.getByRole("link", { name: /Jupiter/ }).waitFor();
 await page.getByRole("button", { name: KO ? "5,000만원" : "₩50M" }).click();
-await pause(2500);
-await page.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" }));
+await pause(3500);
 await caption(C.big, 7000);
 
 // 3. Session chart
