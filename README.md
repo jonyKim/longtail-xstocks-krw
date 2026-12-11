@@ -12,7 +12,7 @@ Bamjang answers three questions a Korean investor actually asks in the evening:
 2. **"If I spend ₩1,000,000 tonight, where do I get the most shares?"** Every Solana token for the same stock, compared side by side with **live Jupiter quotes**: shares you get, your real price per share, and the gap to the fair price across all issuers. A plain-language verdict (fair / a bit pricey / expensive) and one tap to open the best route in Jupiter.
 3. **"How did my portfolio do overnight?"** Connect Phantom (read-only) or paste any address to see your tokenized US stocks in won, and how much they moved since the US close.
 
-Live app: **https://longtail-xstocks-krw.vercel.app** · Demo video: _(add link)_
+Live app: **https://longtail-xstocks-krw.vercel.app** · Demo video: **https://youtu.be/j8VbzU_dEJE**
 
 | Watchlist | Best place to buy | Wallet |
 |---|---|---|
