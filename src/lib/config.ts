@@ -52,7 +52,7 @@ export const TTL_S = {
   fxRate: 300,
   hourlyPrices: 600,
   pools: 300,
-  decimals: 24 * 3600,
+  mintInfo: 3600,
   wallet: 30,
   quote: 15,
 } as const;

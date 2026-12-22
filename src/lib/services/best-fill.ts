@@ -5,6 +5,7 @@ import { KRW_AMOUNT, MAX_TOKENS_QUOTED, USDC_DECIMALS, USDC_MINT } from "../conf
 import { evaluateFill, pickBest } from "../domain/best-fill";
 import { badRequest, notFound } from "../errors";
 import { chain, marketData, quotes } from "../sources";
+import type { MintInfo } from "../ports";
 import type { QuoteResponse } from "../types";
 import { loadCatalog } from "./catalog";
 
@@ -23,16 +24,16 @@ export async function getBestFill(assetId: string, krwAmount: number): Promise<Q
   const usd = krwAmount / krwPerUsd;
   const usdcRaw = BigInt(Math.round(usd * 10 ** USDC_DECIMALS));
   const tokens = row.solTokens.slice(0, MAX_TOKENS_QUOTED);
-  const decimals = await chain.getTokenDecimals(tokens.map((t) => t.mint)).catch(() => ({}) as Record<string, number>);
+  const mints = await chain.getMintInfo(tokens.map((t) => t.mint)).catch(() => ({}) as Record<string, MintInfo>);
 
   const results = await Promise.all(
     tokens.map(async (token) => {
       try {
         const quote = await quotes.quoteExactIn(USDC_MINT, token.mint, usdcRaw);
-        return evaluateFill(token, { usd, fairUsd: row.data!.fairUsd, decimals: decimals[token.mint], quote });
+        return evaluateFill(token, { usd, fairUsd: row.data!.fairUsd, mint: mints[token.mint], quote });
       } catch (e) {
         const error = e instanceof Error ? e.message : String(e);
-        return evaluateFill(token, { usd, fairUsd: row.data!.fairUsd, decimals: decimals[token.mint], quote: null, error });
+        return evaluateFill(token, { usd, fairUsd: row.data!.fairUsd, mint: mints[token.mint], quote: null, error });
       }
     }),
   );

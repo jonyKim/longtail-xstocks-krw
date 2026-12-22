@@ -36,8 +36,13 @@ export interface QuoteSource {
 
 export type Holding = { mint: string; amount: number };
 
+/** Token-2022 scaled UI amount: the multiplier from raw units to UI tokens (one UI token = one share), and its scheduled change. */
+export type UiScale = { multiplier: number; newMultiplier: number; /** Unix seconds when newMultiplier applies; 0 = none scheduled. */ newMultiplierAt: number };
+export type MintInfo = { decimals: number; uiScale: UiScale | null };
+
 export interface ChainReader {
-  getTokenDecimals(mints: string[]): Promise<Record<string, number>>;
+  /** Decimals and, for Token-2022 mints that have one, the UI-amount multiplier. */
+  getMintInfo(mints: string[]): Promise<Record<string, MintInfo>>;
   /** Every fungible token balance a wallet holds. Public data; nothing is signed. */
   getTokenHoldings(owner: string): Promise<Holding[]>;
 }

@@ -34,7 +34,7 @@ Attribution ("Data by CoinGecko API") is shown on every screen.
 
 ## How Solana is used
 
-- **Onchain data:** every comparison is about Solana tokens (mints from CoinGecko, decimals read from the mint accounts over Solana RPC with `getMultipleAccounts`).
+- **Onchain data:** every comparison is about Solana tokens (mints from CoinGecko, decimals and the Token-2022 dividend multiplier read from the mint accounts over Solana RPC with `getMultipleAccounts`).
 - **Live execution quotes:** Jupiter (`/swap/v1/quote`) routes USDC into each token across Solana DEXs, so the "best place to buy" is based on what you would actually receive, not a quoted price.
 - **Wallet:** Phantom connect (read-only, nothing is signed) or any pasted address. Balances come from Solana RPC `getTokenAccountsByOwner` for both the SPL Token and Token-2022 programs (xStocks are Token-2022).
 - **Action:** the best route opens in Jupiter to swap, so the user stays in self-custody.
@@ -86,7 +86,7 @@ flowchart LR
   AW --> SO & CG
   CG --> CGAPI
   SO -- USDC to token quote --> JUP
-  SO -- balances, decimals --> RPC
+  SO -- balances, mint info --> RPC
   S -. Open in Jupiter .-> JUPUI
 ```
 

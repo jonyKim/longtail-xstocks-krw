@@ -1,20 +1,31 @@
 // The best-fill rules: turn a raw swap quote into "what do I really pay", and pick the token to recommend.
 import { MAX_IMPACT_PCT_WITHOUT_VOLUME, MIN_ACTIVE_VOLUME_USD, UNIT_MISMATCH_PCT } from "../config";
-import type { SwapQuote } from "../ports";
+import type { MintInfo, SwapQuote, UiScale } from "../ports";
 import type { QuoteRow, RoutableQuote, SolToken } from "../types";
 
 export const NO_ROUTE = "No route";
 export const UNKNOWN_DECIMALS = "Unknown token decimals";
 
+/**
+ * UI tokens per raw token right now. xStocks and Ondo tokens reinvest dividends by raising this multiplier
+ * (Token-2022 scaled UI amount), so one raw token is slightly more than one share; prices are quoted per share.
+ * A scheduled change applies from its switch time, as the token program does.
+ */
+export function uiMultiplier(scale: UiScale | null, nowMs = Date.now()): number {
+  if (!scale) return 1;
+  return nowMs >= scale.newMultiplierAt * 1000 ? scale.newMultiplier : scale.multiplier;
+}
+
 export function evaluateFill(
   token: SolToken,
-  input: { usd: number; fairUsd: number | null; decimals: number | undefined; quote: SwapQuote | null; error?: string | null },
+  input: { usd: number; fairUsd: number | null; mint: MintInfo | undefined; quote: SwapQuote | null; error?: string | null; nowMs?: number },
 ): QuoteRow {
-  const { usd, fairUsd, decimals, quote } = input;
-  if (!quote || decimals === undefined) {
+  const { usd, fairUsd, mint, quote } = input;
+  if (!quote || mint === undefined) {
     return { ...token, routable: false, error: input.error ?? (quote ? UNKNOWN_DECIMALS : NO_ROUTE) };
   }
-  const shares = Number(quote.outAmountRaw) / 10 ** decimals;
+  // Jupiter quotes raw units; the shares they stand for include the dividend multiplier.
+  const shares = (Number(quote.outAmountRaw) / 10 ** mint.decimals) * uiMultiplier(mint.uiScale, input.nowMs);
   if (!(shares > 0)) return { ...token, routable: false, error: NO_ROUTE };
   const effectivePriceUsd = usd / shares;
   const vsFairPct = fairUsd ? (effectivePriceUsd / fairUsd - 1) * 100 : null;
