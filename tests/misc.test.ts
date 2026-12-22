@@ -79,11 +79,15 @@ describe("cached", () => {
     vi.advanceTimersByTime(2500);
     expect(await cached("k", 1000, load, 2)).toBe(2);
   });
-  it("does not cache failures, and falls back to the last value", async () => {
+  it("does not cache failures, and falls back to the last value only inside the stale window", async () => {
     vi.useFakeTimers();
-    await expect(cached("k", 1000, async () => Promise.reject(new Error("down")))).rejects.toThrow("down");
+    const down = async () => Promise.reject(new Error("down"));
+    await expect(cached("k", 1000, down)).rejects.toThrow("down");
     expect(await cached("k", 1000, async () => "ok", 2)).toBe("ok");
+    vi.advanceTimersByTime(1500);
+    expect(await cached("k", 1000, down, 2)).toBe("ok");
+    await vi.runAllTimersAsync();
     vi.advanceTimersByTime(5000);
-    expect(await cached("k", 1000, async () => Promise.reject(new Error("down")), 2)).toBe("ok");
+    await expect(cached("k", 1000, down, 2)).rejects.toThrow("down");
   });
 });

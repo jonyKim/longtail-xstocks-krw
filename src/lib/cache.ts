@@ -13,15 +13,16 @@ function put(key: string, value: unknown) {
   while (store.size > CACHE_MAX_ENTRIES) store.delete(store.keys().next().value as string);
 }
 
-function run<T>(key: string, load: () => Promise<T>, fallback?: Entry): Promise<T> {
+function run<T>(key: string, load: () => Promise<T>, keepMs: number, fallback?: Entry): Promise<T> {
   const p = load()
     .then((value) => {
       put(key, value);
       return value;
     })
     .catch((err) => {
-      // Serve the last value rather than nothing if we have one.
-      if (fallback) return fallback.value as T;
+      // Serve the last value rather than nothing, but only inside its stale window: an answer hours old
+      // must not go out looking fresh just because the source is down.
+      if (fallback && Date.now() - fallback.at < keepMs) return fallback.value as T;
       throw err;
     })
     .finally(() => inflight.delete(key));
@@ -34,15 +35,16 @@ function run<T>(key: string, load: () => Promise<T>, fallback?: Entry): Promise<
  * A value older than the TTL but younger than `ttlMs * staleFactor` is returned at once and refreshed in the background.
  */
 export async function cached<T>(key: string, ttlMs: number, load: () => Promise<T>, staleFactor = STALE_FACTOR): Promise<T> {
+  const keepMs = ttlMs * staleFactor;
   const hit = store.get(key);
   const age = hit ? Date.now() - hit.at : Infinity;
   if (hit && age < ttlMs) return hit.value as T;
   const running = inflight.get(key) as Promise<T> | undefined;
-  if (hit && age < ttlMs * staleFactor) {
-    if (!running) run(key, load, hit).catch(() => {});
+  if (hit && age < keepMs) {
+    if (!running) run(key, load, keepMs, hit).catch(() => {});
     return hit.value as T;
   }
-  return running ?? run(key, load, hit);
+  return running ?? run(key, load, keepMs, hit);
 }
 
 /** Test helper. */

@@ -103,6 +103,8 @@ export type WalletResponse = {
   sinceCloseUsd: number | null;
   positions: WalletPosition[];
   otherTokens: number;
+  /** True when some market data could not be loaded: positions may be missing or unpriced, so the total is a floor. */
+  partial: boolean;
 };
 
 export type ApiError = { error: string };

@@ -5,7 +5,6 @@ import { KRW_AMOUNT, MAX_TOKENS_QUOTED, USDC_DECIMALS, USDC_MINT } from "../conf
 import { evaluateFill, pickBest } from "../domain/best-fill";
 import { badRequest, notFound } from "../errors";
 import { chain, marketData, quotes } from "../sources";
-import type { MintInfo } from "../ports";
 import type { QuoteResponse } from "../types";
 import { loadCatalog } from "./catalog";
 
@@ -24,19 +23,27 @@ export async function getBestFill(assetId: string, krwAmount: number): Promise<Q
   const usd = krwAmount / krwPerUsd;
   const usdcRaw = BigInt(Math.round(usd * 10 ** USDC_DECIMALS));
   const tokens = row.solTokens.slice(0, MAX_TOKENS_QUOTED);
-  const mints = await chain.getMintInfo(tokens.map((t) => t.mint)).catch(() => ({}) as Record<string, MintInfo>);
+  // Without the mint accounts no quote can be turned into shares, so a failure here is an outage and is thrown.
+  const mints = await chain.getMintInfo(tokens.map((t) => t.mint));
 
+  let quoteFailures = 0;
   const results = await Promise.all(
     tokens.map(async (token) => {
       try {
         const quote = await quotes.quoteExactIn(USDC_MINT, token.mint, usdcRaw);
         return evaluateFill(token, { usd, fairUsd: row.data!.fairUsd, mint: mints[token.mint], quote });
       } catch (e) {
+        quoteFailures++;
         const error = e instanceof Error ? e.message : String(e);
         return evaluateFill(token, { usd, fairUsd: row.data!.fairUsd, mint: mints[token.mint], quote: null, error });
       }
     }),
   );
+  // "No route" is a statement about the market; a quote service that didn't answer is not. If nothing could be
+  // quoted and at least one request failed, report an outage instead of "can't be bought".
+  if (quoteFailures > 0 && !results.some((r) => r.routable)) {
+    throw new Error(`Quotes unavailable for ${asset.id} (${quoteFailures} of ${tokens.length} failed)`);
+  }
 
   return {
     updatedAt: Date.now(),

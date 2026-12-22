@@ -15,6 +15,10 @@ export const BAD_ADDRESS_ERROR = "Not a Solana address";
 export async function getWalletOvernight(address: string): Promise<WalletResponse> {
   if (!isSolAddress(address)) throw badRequest(BAD_ADDRESS_ERROR);
   const [rows, holdings, krwPerUsd] = await Promise.all([loadCatalog(), chain.getTokenHoldings(address), marketData.getKrwPerUsd()]);
+  // The token list tells us which mints are stocks and what they cost. If none of it loaded, an empty wallet
+  // would be a wrong answer; if part of it is missing, the answer says so.
+  const missing = rows.filter((r) => !r.data).length;
+  if (rows.length && missing === rows.length) throw new Error("No market data for the wallet view");
   const byMint = new Map(rows.flatMap((r) => r.solTokens.map((token) => [token.mint, { asset: r.asset, token, fairUsd: r.data?.fairUsd ?? null }] as const)));
 
   const held = holdings
@@ -55,5 +59,6 @@ export async function getWalletOvernight(address: string): Promise<WalletRespons
       sinceCloseUsd: overnight[i]?.usd ?? null,
     })),
     otherTokens: holdings.length - held.length,
+    partial: missing > 0 || held.some((p) => !(p.priceUsd > 0)),
   };
 }

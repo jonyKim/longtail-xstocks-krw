@@ -24,7 +24,9 @@ export default function StockPage({ params }: { params: Promise<{ id: string }> 
     const h = setTimeout(() => setDebounced(krw), REFRESH_MS.amountDebounce);
     return () => clearTimeout(h);
   }, [krw]);
-  const { data: q, loading: qLoading, error: qError } = useJson<QuoteResponse>(`/api/quote?asset=${id}&krw=${debounced}`, REFRESH_MS.quote);
+  const { data: latest, loading: qLoading, error: qError } = useJson<QuoteResponse>(`/api/quote?asset=${id}&krw=${debounced}`, REFRESH_MS.quote);
+  // After a failed request, never show the previous amount's quote under the new amount.
+  const q = latest && qError && latest.krwAmount !== debounced ? null : latest;
   const rate = data?.krwPerUsd ?? null;
   const fmt = (usd: number) => money(usd, ccy, rate);
   const routable = q?.results.filter(isRoutable) ?? [];
@@ -124,6 +126,8 @@ export default function StockPage({ params }: { params: Promise<{ id: string }> 
                   <p className="mt-2 text-sm text-bad">{t("noRoute", lang)}</p>
                 )}
               </div>
+
+              {qError && q && <p role="status" className="mt-2 text-xs text-warn">{t("quoteOld", lang)}</p>}
 
               {q && (
                 <div className="mt-6 overflow-x-auto">

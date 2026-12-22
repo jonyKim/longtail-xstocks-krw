@@ -94,6 +94,7 @@ export default function WalletPage() {
               <div>
                 <div className="text-xs uppercase tracking-wider text-muted">{t("total", lang)}</div>
                 <div className="text-4xl font-black tabular">{money(data.totalUsd, ccy, data.krwPerUsd)}</div>
+                {data.partial && <p role="status" className="mt-1 text-xs text-warn">{t("walletPartial", lang)}</p>}
                 {data.sinceCloseUsd !== null && (
                   <div className="mt-2 text-lg tabular">
                     <span className="text-muted">{t("overnight", lang)} </span>

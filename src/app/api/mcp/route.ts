@@ -167,7 +167,8 @@ const handler = createMcpHandler(
           ? `${positions.length} tokenized US stock positions worth ${won(total)}` +
             (overnight != null ? `, ${overnight >= 0 ? "+" : "−"}${won(Math.abs(overnight))} since the last US regular close.` : ".")
           : "No tokenized US stocks tracked by Bamjang in this wallet.";
-        return text(summary, { address, totalKrw: total, sinceUsCloseKrw: overnight, positions });
+        const caveat = w.partial ? " Some market data could not be loaded just now, so positions may be missing and the total may be too low." : "";
+        return text(summary + caveat, { address, totalKrw: total, sinceUsCloseKrw: overnight, partial: w.partial, positions });
       }),
     );
   },

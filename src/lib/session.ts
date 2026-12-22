@@ -1,11 +1,7 @@
 // US market session logic: regular hours (9:30-16:00 New York) and the 23-hour trading window.
 import { EXTENDED_HOURS, REGULAR_HOURS } from "./config";
 // Shared by server and client.
-export const NYSE_HOLIDAYS = [
-  "2026-01-01", "2026-01-19", "2026-02-16", "2026-04-03", "2026-05-25", "2026-06-19",
-  "2026-07-03", "2026-09-07", "2026-11-26", "2026-12-25", "2027-01-01", "2027-01-18",
-];
-export const NYSE_EARLY_CLOSE = ["2026-11-27", "2026-12-24"];
+import { isEarlyClose, isHoliday } from "./calendar";
 
 type NyParts = { date: string; weekday: number; minutes: number };
 
@@ -32,11 +28,9 @@ const EARLY_CLOSE = hm(REGULAR_HOURS.earlyClose);
 const EXT_START = hm(EXTENDED_HOURS.start);
 const EXT_END = hm(EXTENDED_HOURS.end);
 const EXT_SINCE = Date.parse(EXTENDED_HOURS.since);
-/** The calendar above is maintained by hand. After this date the holiday list is no longer complete. */
-export const CALENDAR_VALID_UNTIL = "2027-01-18";
 
-const isTradingDay = (p: NyParts) => p.weekday >= 1 && p.weekday <= 5 && !NYSE_HOLIDAYS.includes(p.date);
-const closeMinutes = (p: NyParts) => (NYSE_EARLY_CLOSE.includes(p.date) ? EARLY_CLOSE : CLOSE);
+const isTradingDay = (p: NyParts) => p.weekday >= 1 && p.weekday <= 5 && !isHoliday(p.date);
+const closeMinutes = (p: NyParts) => (isEarlyClose(p.date) ? EARLY_CLOSE : CLOSE);
 
 export type SessionKind = "open" | "weeknight" | "weekend";
 

@@ -114,6 +114,11 @@ const D = {
   },
   loading: { en: "Loading live data…", ko: "실시간 데이터 불러오는 중…" },
   error: { en: "Couldn't load data. Retrying soon.", ko: "데이터를 불러오지 못했어요. 잠시 후 다시 시도해요." },
+  quoteOld: { en: "Couldn't refresh the quote. This is the last one we got.", ko: "견적을 새로 받지 못했어요. 마지막으로 받은 견적이에요." },
+  walletPartial: {
+    en: "Some prices couldn't be loaded just now, so holdings may be missing and the total may be too low. Try again shortly.",
+    ko: "지금 일부 시세를 불러오지 못해 보유 종목이 빠졌거나 합계가 실제보다 적을 수 있어요. 잠시 후 다시 확인해 주세요.",
+  },
   badAddress: { en: "Not a Solana address.", ko: "솔라나 주소 형식이 아니에요." },
   noPhantom: { en: "Phantom wasn't found in this browser. You can paste an address instead.", ko: "이 브라우저에서 Phantom을 찾지 못했어요. 주소를 붙여넣어도 돼요." },
   connectFailed: { en: "Couldn't connect the wallet.", ko: "지갑을 연결하지 못했어요." },

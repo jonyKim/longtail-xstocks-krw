@@ -67,11 +67,12 @@ export function QuickAnswer() {
           />
         ) : fresh ? (
           <p className="text-lg font-bold text-warn">{t("noRoute", lang)}</p>
-        ) : error && !q ? (
+        ) : error && !loading ? (
           <p className="text-muted">{t("error", lang)}</p>
         ) : (
           <p className="animate-pulse text-lg text-muted">{t("quoting", lang)}</p>
         )}
+        {error && fresh && <p className="mt-1 text-xs text-warn">{t("quoteOld", lang)}</p>}
       </div>
 
       <div className="mt-4 flex flex-wrap gap-3">
